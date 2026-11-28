@@ -1,32 +1,4 @@
-import axios from 'axios';
-
-const api = axios.create({
-  baseURL: 'http://localhost:3000/api',
-  withCredentials: true, // Envía cookies httpOnly automáticamente
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-// Interceptor para manejar errores globales (401, 403, etc.)
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    // Si el token expiró o no autorizado
-    if (error.response?.status === 401) {
-      console.warn('Token expirado o usuario no autenticado');
-      // Aca podemos agregar refresh token en el futuro
-    }
-
-    // Propagamos el error con un mensaje claro
-    return Promise.reject(
-      new Error(
-        error.response?.data?.message ||
-          'Error al comunicarse con el servidor'
-      )
-    );
-  }
-);
+import api from './api';
 
 // Funciones de autenticación
 export const loginReq = async (identifier, contrasenia) => {
