@@ -1,13 +1,10 @@
-import axios from "axios";
+import api from './api';
 
-const apiPlataformas = axios.create({
-  baseURL: 'http://localhost:3000/api/plataforma',
-  withCredentials: true,
-});
+const base = '/plataforma';
 
 export async function obtenerPlataformas() {
   try {
-    const res = await apiPlataformas.get('/');
+    const res = await api.get(`${base}/`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo plataformas:', error);
@@ -17,7 +14,7 @@ export async function obtenerPlataformas() {
 
 export async function obtenerUnaPlataforma(id) {
   try {
-    const res = await apiPlataformas.get(`/${id}`);
+    const res = await api.get(`${base}/${id}`);
     return res.data.data;
   } catch (error) {
     console.error(`Error obteniendo plataforma ${id}:`, error);
@@ -27,7 +24,7 @@ export async function obtenerUnaPlataforma(id) {
 
 export async function crearPlataforma(plataforma) {
   try {
-    const res = await apiPlataformas.post('/', plataforma, {
+    const res = await api.post(`${base}/`, plataforma, {
       headers: { 'Content-Type': 'application/json' },
     });
     return res.data.data;
@@ -39,7 +36,7 @@ export async function crearPlataforma(plataforma) {
 
 export async function eliminarPlataforma(id) {
   try {
-    await apiPlataformas.delete(`/${id}`);
+    await api.delete(`${base}/${id}`);
     return true;
   } catch (error) {
     console.error(`Error eliminando plataforma ${id}:`, error);

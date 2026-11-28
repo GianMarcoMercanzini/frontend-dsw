@@ -34,7 +34,7 @@ const Login = () => {
 
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || 'Error al iniciar sesión.');
+      setError(err.message || 'Error al iniciar sesión.');
     }
   };
 

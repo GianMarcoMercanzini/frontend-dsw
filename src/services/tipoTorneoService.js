@@ -1,13 +1,10 @@
-import axios from "axios";
+import api from './api';
 
-const api = axios.create({
-  baseURL: 'http://localhost:3000/api/tipoDeTorneo',
-  withCredentials: true, // Importante para las cookies HTTP-only
-});
+const base = '/tipoDeTorneo';
 
 export async function obtenerTipoTorneos() {
   try {
-    const res = await api.get('/');
+    const res = await api.get(`${base}/`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo tipos de torneo:', error);
@@ -17,7 +14,7 @@ export async function obtenerTipoTorneos() {
 
 export async function obtenerUnTipoTorneo(id) {
   try {
-    const res = await api.get(`/${id}`);
+    const res = await api.get(`${base}/${id}`);
     return res.data.data;
   } catch (error) {
     console.error(`Error obteniendo tipo torneo ${id}:`, error);
@@ -27,7 +24,7 @@ export async function obtenerUnTipoTorneo(id) {
 
 export async function crearTipoTorneo(tipoTorneo) {
   try {
-    const res = await api.post('/', tipoTorneo, {
+    const res = await api.post(`${base}/`, tipoTorneo, {
       headers: { 'Content-Type': 'application/json' },
     });
     return res.data.data;
@@ -39,7 +36,7 @@ export async function crearTipoTorneo(tipoTorneo) {
 
 export async function eliminarTipoTorneo(id) {
   try {
-    await api.delete(`/${id}`);
+    await api.delete(`${base}/${id}`);
     return true;
   } catch (error) {
     console.error(`Error eliminando tipo torneo ${id}:`, error);

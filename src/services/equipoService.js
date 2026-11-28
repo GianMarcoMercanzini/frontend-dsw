@@ -1,36 +1,11 @@
-import axios from 'axios';
+import api from './api';
 
-const api = axios.create({
-  baseURL: 'http://localhost:3000/api/equipos',
-  withCredentials: true, // Envía cookies httpOnly automáticamente
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
-
-
-// Interceptores
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    if (error.response?.status === 401) {
-      console.warn('Token expirado o usuario no autenticado');
-      // Aca podemos agregar refresh token en el futuro
-    }
-
-    return Promise.reject(
-      new Error(
-        error.response?.data?.message ||
-          'Error al comunicarse con el servidor'
-      )
-    );
-  }
-);
+const base = '/equipos';
 
 // Obtener todos los equipos
 export const obtenerEquipos = async () => {
   try {
-    const res = await api.get('/');
+    const res = await api.get(`${base}/`);
     return res.data.data;
   } catch (err) {
     console.error('Error al obtener equipos:', err.message);
@@ -41,7 +16,7 @@ export const obtenerEquipos = async () => {
 // Obtener un solo equipo por ID
 export const obtenerUnEquipo = async (id) => {
   try {
-    const res = await api.get(`/${id}`);
+    const res = await api.get(`${base}/${id}`);
     return res.data.data;
   } catch (err) {
     console.error(`Error al obtener el equipo ${id}:`, err.message);
@@ -52,7 +27,7 @@ export const obtenerUnEquipo = async (id) => {
 // Crear equipo
 export const crearEquipo = async (equipo) => {
   try {
-    const res = await api.post('/', equipo);
+    const res = await api.post(`${base}/`, equipo);
     return res.data.data;
   } catch (err) {
     console.error('Error al crear equipo:', err.message);
@@ -63,7 +38,7 @@ export const crearEquipo = async (equipo) => {
 // Actualizar equipo
 export const actualizarEquipo = async (id, equipo) => {
   try {
-    const res = await api.put(`/${id}`, equipo);
+    const res = await api.put(`${base}/${id}`, equipo);
     return res.data.data;
   } catch (err) {
     console.error(`Error al actualizar el equipo ${id}:`, err.message);
@@ -74,7 +49,7 @@ export const actualizarEquipo = async (id, equipo) => {
 // Eliminar equipo
 export const eliminarEquipo = async (id) => {
   try {
-    await api.delete(`/${id}`);
+    await api.delete(`${base}/${id}`);
     return true;
   } catch (err) {
     console.error(`Error al eliminar el equipo ${id}:`, err.message);
@@ -82,4 +57,4 @@ export const eliminarEquipo = async (id) => {
   }
 };
 
-export default api;
+

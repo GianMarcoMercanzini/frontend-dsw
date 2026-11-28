@@ -1,15 +1,11 @@
-import axios from 'axios';
+import api from './api';
 
-
-const apiJuegos = axios.create({
-  baseURL: 'http://localhost:3000/api/juego',
-  withCredentials: true,
-});
+const base = '/juego';
 
 
 export async function obtenerJuegos() {
   try {
-    const res = await apiJuegos.get('/');
+    const res = await api.get(`${base}/`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo juegos:', error);
@@ -20,7 +16,7 @@ export async function obtenerJuegos() {
 
 export async function obtenerJuegoPorId(id) {
   try {
-    const res = await apiJuegos.get(`/${id}`);
+    const res = await api.get(`${base}/${id}`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo juego:', error);
@@ -31,7 +27,7 @@ export async function obtenerJuegoPorId(id) {
 
 export async function crearJuego(juego) {
   try {
-    const res = await apiJuegos.post('/', juego, {
+    const res = await api.post(`${base}/`, juego, {
       headers: { 'Content-Type': 'application/json' },
     });
     return res.data.data;
@@ -44,7 +40,7 @@ export async function crearJuego(juego) {
 
 export async function eliminarJuego(id) {
   try {
-    await apiJuegos.delete(`/${id}`);
+    await api.delete(`${base}/${id}`);
     return true;
   } catch (error) {
     console.error(`Error eliminando juego ${id}:`, error);
@@ -67,7 +63,7 @@ export async function actualizarJuegoCompleto(id, juego) {
     
     console.log('Datos estructurados:', datosParaEnviar);
     
-    const res = await apiJuegos.put(`/${id}`, datosParaEnviar, {
+    const res = await api.put(`${base}/${id}`, datosParaEnviar, {
       headers: { 'Content-Type': 'application/json' },
     });
     
@@ -88,7 +84,7 @@ export async function actualizarJuegoCompleto(id, juego) {
 
 export async function obtenerJuegoConTorneos(id) {
   try {
-    const res = await apiJuegos.get(`/${id}/torneos`);
+    const res = await api.get(`${base}/${id}/torneos`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo juego con torneos:', error);
@@ -99,7 +95,7 @@ export async function obtenerJuegoConTorneos(id) {
 
 export async function obtenerTorneosActivosPorJuego(juegoId) {
   try {
-    const res = await apiJuegos.get(`/${juegoId}/torneos/activos`);
+    const res = await api.get(`${base}/${juegoId}/torneos/activos`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo torneos activos:', error);
@@ -110,7 +106,7 @@ export async function obtenerTorneosActivosPorJuego(juegoId) {
 
 export async function obtenerTorneosFinalizadosPorJuego(juegoId) {
   try {
-    const res = await apiJuegos.get(`/${juegoId}/torneos/finalizados`);
+    const res = await api.get(`${base}/${juegoId}/torneos/finalizados`);
     return res.data.data;
   } catch (error) {
     console.error('Error obteniendo torneos finalizados:', error);
