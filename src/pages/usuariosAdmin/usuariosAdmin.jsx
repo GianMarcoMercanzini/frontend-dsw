@@ -21,12 +21,12 @@ export default function UsuariosAdmin() {
   const handleEliminar = async (id) => {
     const confirmDelete = window.confirm("¿Seguro que deseas eliminar este usuario?");
     if (!confirmDelete) return;
-
+    setErrorEliminar("");
     try {
       await eliminarUsuario(id);
       setUsuarios((prev) => prev.filter((u) => u.id !== id));
     } catch (err) {
-      alert("Error al eliminar usuario: " + err.message);
+      setErrorEliminar(err.message);
     }
   };
 
