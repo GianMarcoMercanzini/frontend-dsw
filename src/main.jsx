@@ -21,6 +21,8 @@ import ActualizarJuego from './pages/juegos/actualizarJuego.jsx';
 import InscripcionesAdmin from './pages/inscripciones/inscripcionesAdmin.jsx';
 import UsuariosAdmin from './pages/usuariosAdmin/usuariosAdmin.jsx';
 import ActualizarPerfil from './components/usuarioIcono/actualizarPerfil.jsx';
+import ProtectedRoute from './components/protectedRoute.jsx';
+import RoleRoute from './components/roleRoute.jsx';
 import './styles/main.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -44,8 +46,23 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="juegos/actualizar/:id" element={<ActualizarJuego />} />
             <Route path="inscripciones" element={<InscripcionesAdmin />} />
             <Route path="admin/usuarios" element={<UsuariosAdmin />} />
+            <Route
+              path="admin/usuarios/actualizar/:id"
+              element={
+                <RoleRoute roles={['admin']}>
+                  <ActualizarPerfil />
+                </RoleRoute>
+              }
+            />
             <Route path="FAQs" element={<Faqs />} />
-            <Route path="perfil" element={<ActualizarPerfil />} />
+            <Route
+              path="perfil"
+              element={
+                <ProtectedRoute>
+                  <ActualizarPerfil />
+                </ProtectedRoute>
+              }
+            />
           </Route>
 
           {/* Pantallas fuera del layout */}

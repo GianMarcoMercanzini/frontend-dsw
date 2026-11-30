@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { obtenerUsuariosAdmin, eliminarUsuario } from "../../services/authService.js";
 import "./UsuariosAdmin.css";
 
@@ -74,9 +75,15 @@ export default function UsuariosAdmin() {
                 </p>
               )}
 
-              <button className="btn-eliminar" onClick={() => handleEliminar(usuario.id)}>
-                Eliminar usuario
-              </button>
+              <div className="usuario-acciones">
+                <Link className="btn-editar" to={`/admin/usuarios/actualizar/${usuario.id}`}>
+                  Editar
+                </Link>
+
+                <button className="btn-eliminar" onClick={() => handleEliminar(usuario.id)}>
+                  Eliminar usuario
+                </button>
+              </div>
             </div>
           ))
         )}

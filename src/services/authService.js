@@ -70,6 +70,18 @@ export async function eliminarUsuario(id) {
   }
 }
 
+// Obtener un usuario por id
+export async function obtenerUsuario(id) {
+  const res = await api.get(`/usuarios/${id}`);
+  return res.data.data;
+}
+
+// Actualizar un usuario (Solo los campos que se envían)
+export async function actualizarUsuario(id, datos) {
+  const res = await api.patch(`/usuarios/${id}`, datos);
+  return res.data.data;
+}
+
 // A FUTURO
 // Implementar refresh tokens.
 
