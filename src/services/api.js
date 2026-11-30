@@ -11,6 +11,12 @@ const mensajesPorEstados = {
     409: 'La operación entra en conflicto con datos que ya existen.',
 };
 
+function obtenerListaDeErrores(error) {
+    const lista = error.response?.data?.errors;
+    if (!Array.isArray(lista)) return [];
+    return lista.filter((item) => typeof item === 'string' && item.trim());
+}
+
 function obtenerMensajeDeError(error) {
     const respuesta = error.response;
 
@@ -38,13 +44,18 @@ const api = axios.create({
     withCredentials: true, // Envía las cookies httpOnly automáticamente
 });
 
-// Interceptor único: deja el mensaje legible en error.message.
-// Se conserva el error original de axios, así error.response sigue disponible.
+// Interceptor único: deja el mensaje legible en error.message
+//errores de validación (si el backla mandO) en error.errores
+// Se conserva el error original de axios, así error.response sigue disponible
 api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (axios.isCancel(error)) return Promise.reject(error);
-        error.message = obtenerMensajeDeError(error);
+        const errores = obtenerListaDeErrores(error);
+        const mensaje = obtenerMensajeDeError(error);
+        error.errores = errores;
+        // Con lista, el mensaje incluye el detalle para que cualquier pantalla lo muestre
+        error.message = errores.length ? `${mensaje}: ${errores.join('; ')}` : mensaje;
         return Promise.reject(error);
     }
 );
