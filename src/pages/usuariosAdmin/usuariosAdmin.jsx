@@ -5,6 +5,7 @@ import "./UsuariosAdmin.css";
 export default function UsuariosAdmin() {
   const [usuarios, setUsuarios] = useState([]);
   const [error, setError] = useState("");
+  const [errorEliminar, setErrorEliminar] = useState("");
 
   useEffect(() => {
     const fetchUsuarios = async () => {
@@ -35,6 +36,7 @@ export default function UsuariosAdmin() {
   return (
     <div className="usuarios-container">
       <h2 className="titulo">Gestión de Usuarios</h2>
+      {errorEliminar && <p className="error">{errorEliminar}</p>}
 
       <div className="usuarios-lista">
         {usuarios.length === 0 ? (
