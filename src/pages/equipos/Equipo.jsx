@@ -29,11 +29,12 @@ export default function Equipos() {
 
   const handleEliminarEquipo = async (id) => {
     if (window.confirm('¿Seguro que deseas eliminar este equipo?')) {
+      setError('');
       try {
         await eliminarEquipo(id);
         setEquipos((prev) => prev.filter((e) => e.id !== id));
       } catch (err) {
-        alert(err.message);
+        setError(err.message);
       }
     }
   };
@@ -109,7 +110,7 @@ export default function Equipos() {
         <p>No hay equipos disponibles.</p>
       )}
 
-      {/* ✅ Tarjeta para Agregar Equipo */}
+      {/*Tarjeta para Agregar Equipo */}
       {usuario && (
         <div className="tarjeta-equipo-agregar" onClick={handleCrearEquipo}>
           <button className="btnAgregarTarjeta">
