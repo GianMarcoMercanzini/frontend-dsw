@@ -8,7 +8,7 @@
     width: 100%;
     max-width: 680px;
     margin: 0 auto;
-    padding: 100px 0 40px; /* el header fijo mide 70px */
+    padding: 100px 0 40px;
     text-align: left;
     color: #e0e0e0;
 }
@@ -86,7 +86,7 @@
     color: #e0e0e0;
     border: 1px solid #4a4a4a;
     border-radius: 8px;
-    font-size: 1rem; /* 16px evita el zoom automático en iOS */
+    font-size: 1rem;
     font-family: inherit;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -106,6 +106,10 @@
 .perfil-campo input[aria-invalid='true']:focus,
 .perfil-campo select[aria-invalid='true']:focus {
     box-shadow: 0 0 0 3px rgba(202, 77, 37, 0.4);
+}
+
+.perfil-campo-ancho {
+    grid-column: 1 / -1;
 }
 
 .perfil-campo-ayuda {
@@ -211,7 +215,7 @@
 
 .perfil-btn-primario {
     background: #2e644b;
-    olor: #fff;
+    color: #fff;
     flex: 1 1 200px;
 }
 
@@ -238,15 +242,15 @@
 /* Tablet */
 @media (max-width: 768px) {
     .perfil-pagina {
-    padding: 90px 0 32px;
+        padding: 90px 0 32px;
     }
 
     .perfil-titulo {
-    font-size: 2.1rem;
+        font-size: 2.1rem;
     }
 
     .perfil-form {
-    padding: 22px;
+        padding: 22px;
     }
 }
 
