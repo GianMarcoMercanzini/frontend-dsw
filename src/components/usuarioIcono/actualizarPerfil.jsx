@@ -402,7 +402,7 @@ export default function ActualizarPerfil() {
 								value={form.contrasenia}
 								onChange={handleChange}
 								error={erroresCampo.contrasenia}
-								ayuda={`Mínimo ${MIN_CONTRASENIA} caracteres.`}
+								ayuda={`Mínimo ${minContra} caracteres.`}
 								autoComplete="new-password"
 							/>
 							<Campo
