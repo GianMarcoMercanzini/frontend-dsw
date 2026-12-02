@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { obtenerTorneos, eliminarTorneo } from '../../services/torneoService.js';
 import { inscribirUsuarioIndividual, inscribirEquipo, verificarInscripcion } from '../../services/inscripcionService.js';
 import { useAuth } from '../../context/useAuth.js';
 import { useNavigate } from 'react-router-dom';
 import ModalEquipos from './modalEquipos.jsx';
 import './Torneo.css';
-import { useCallback } from 'react';
+
 
 function Torneos() {
   const [torneos, setTorneos] = useState([]);
@@ -15,17 +15,20 @@ function Torneos() {
   const [mostrarModalEquipos, setMostrarModalEquipos] = useState(false);
   const [torneoSeleccionado, setTorneoSeleccionado] = useState(null);
   const [estadosInscripcion, setEstadosInscripcion] = useState({});
+  const [busquedaTorneo, setBusquedaTorneo] = useState('');
+  const [estadoFiltro, setEstadoFiltro] = useState('');
+  const [juegoFiltro, setJuegoFiltro] = useState('');
 
   const navigate = useNavigate();
   const { usuario } = useAuth();
 
   const puedeInscribirse = useCallback((torneo) => {
     if (!usuario) return false;
-    
+
     const ahora = new Date();
     const inicioIns = new Date(torneo.fechaInicioIns);
     const finIns = new Date(torneo.fechaFinIns);
-    
+
     return ahora >= inicioIns && ahora <= finIns && torneo.estado === 'Pendiente';
   }, [usuario]);
 
@@ -35,7 +38,7 @@ function Torneos() {
         setLoading(true);
         const data = await obtenerTorneos();
         setTorneos(data);
-        
+
         if (usuario) {
           const estados = {};
           for (const torneo of data) {
@@ -62,6 +65,51 @@ function Torneos() {
     fetchData();
   }, [usuario, puedeInscribirse]);
 
+  //Obtener estados disponibles de los torneos
+  const estadosDisponibles = useMemo(() => {
+    return [...new Set(
+      torneos.map(torneo => torneo.estado).filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b));
+  }, [torneos]);
+
+  const juegosDisponibles = useMemo(() => {
+    const juegosMap  = new Map();
+
+    torneos.forEach(torneo => {
+      if (torneo.juego?.id) {
+        juegosMap .set(
+          String(torneo.juego.id),
+          torneo.juego.nombre
+        );
+      }
+    });
+
+    return Array.from(juegosMap , ([id, nombre]) => ({
+      id,
+      nombre
+    })).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [torneos]);
+
+  //Aplicar filtros
+  const torneosFiltrados = useMemo(() => {
+    const termino = busquedaTorneo.trim().toLowerCase();
+
+    return torneos.filter(torneo => {
+      //Filtrar por nombre
+      const coincideNombre =
+        !termino || (torneo.nombre || '').toLowerCase().includes(termino);
+
+      //Filtrar por juego
+      const coincideJuego =
+        !juegoFiltro || String(torneo.juego?.id) === juegoFiltro;
+
+      //Filtrar por estado
+      const coincideEstado =
+        !estadoFiltro || torneo.estado === estadoFiltro;
+
+      return coincideNombre && coincideEstado && coincideJuego
+    });
+  }, [torneos, busquedaTorneo, estadoFiltro, juegoFiltro]);
 
   const handleInscripcionIndividual = async (torneo) => {
     if (!usuario) {
@@ -181,9 +229,76 @@ function Torneos() {
     <div className='contenedor-torneos'>
       <h1>Lista de Torneos</h1>
       {error && <div className="error">{error}</div>}
-      
+
+      {/* Filtros de torneos */}
+      <div className="filtros-torneos">
+
+        <div className="campo-filtro-torneos">
+          <label htmlFor="buscarTorneo">Buscar torneo</label>
+          <input
+            id="buscarTorneo"
+            type="text"
+            placeholder="Nombre del torneo..."
+            value={busquedaTorneo}
+            onChange={(e) => setBusquedaTorneo(e.target.value)}
+          />
+        </div>
+
+        <div className="campo-filtro-torneos">
+          <label htmlFor="estadoFiltro">Estado</label>
+          <select
+            id="estadoFiltro"
+            value={estadoFiltro}
+            onChange={(e) => setEstadoFiltro(e.target.value)}
+          >
+            <option value="">Todos los estados</option>
+
+            {estadosDisponibles.map(estado => (
+              <option key={estado} value={estado}>
+                {estado}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="campo-filtro-torneos">
+          <label htmlFor="juegoFiltro">Juego</label>
+          <select
+            id="juegoFiltro"
+            value={juegoFiltro}
+            onChange={(e) => setJuegoFiltro(e.target.value)}
+          >
+            <option value="">Todos los juegos</option>
+
+            {juegosDisponibles.map(juego => (
+              <option key={juego.id} value={juego.id}>
+                {juego.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="button"
+          className="btn-limpiar-torneos"
+          onClick={() => {
+            setBusquedaTorneo('');
+            setEstadoFiltro('');
+            setJuegoFiltro('');
+          }}
+        >
+          Limpiar filtros
+        </button>
+
+      </div>
+
+      <p className="resumen-filtros-torneos">
+        Mostrando {torneosFiltrados.length} de {torneos.length} torneos
+      </p>
+
       <div className='lista-torneos'>
-        {torneos.map((t) => (
+        {torneosFiltrados.length > 0 ? (
+          torneosFiltrados.map((t) => (
           <div key={t.id} className="tarjeta-torneo">
             <div className="contenido-tarjeta">
               <h3>{t.nombre}</h3>
@@ -193,7 +308,7 @@ function Torneos() {
               <p><strong>Tipo:</strong> {t.tipoDeTorneo?.nombre || 'No especificado'}</p>
               <p><strong>Estado:</strong> {t.estado}</p>
               <p><strong>Estado Inscripción:</strong> {t.estadoInscripcion || 'No disponible'}</p>
-              
+
               {t.tipoDeTorneo?.esIndividual ? (
                 <p><strong>Jugadores Individuales:</strong> {t.cantJugadores}</p>
               ) : (
@@ -202,7 +317,7 @@ function Torneos() {
                   <p><strong>Cantidad de Equipos:</strong> {t.cantEquipos}</p>
                 </>
               )}
-              
+
               <p><strong>Inicio Inscripciones:</strong> {new Date(t.fechaInicioIns).toLocaleDateString()}</p>
               <p><strong>Fin Inscripciones:</strong> {new Date(t.fechaFinIns).toLocaleDateString()}</p>
               <p><strong>Inicio Torneo:</strong> {new Date(t.fechaInicio).toLocaleDateString()}</p>
@@ -213,10 +328,10 @@ function Torneos() {
                 </div>
               )}
             </div>
-            
+
             <div className="botones-tarjeta">
               {puedeInscribirse(t) && !estadosInscripcion[t.id] && (
-                <button 
+                <button
                   className={`btnInscribir ${inscripcionLoading === t.id ? 'loading' : ''}`}
                   onClick={() => handleInscripcion(t)}
                   disabled={inscripcionLoading === t.id}
@@ -224,16 +339,16 @@ function Torneos() {
                   {getTextoBotonInscripcion(t)}
                 </button>
               )}
-              
+
               {esDueñoDelTorneo(t) && (
                 <>
-                  <button 
+                  <button
                     className='btnActualizar'
                     onClick={() => handleActualizarTorneo(t.id)}
                   >
                     Actualizar
                   </button>
-                  <button 
+                  <button
                     className='btnEliminar'
                     onClick={() => handleEliminarTorneo(t.id)}
                   >
@@ -243,8 +358,13 @@ function Torneos() {
               )}
             </div>
           </div>
-        ))}
-        
+          ))
+        ):(
+          <p className='sin-resultados-torneos'>
+            No se encontraron tornoes con esos filtros
+          </p>
+        )}
+
         {/* Tarjeta para Agregar Torneo (solo admin) */}
         {usuario?.rol === 'admin' && (
           <div className="tarjeta-agregar" onClick={handleCrearTorneo}>

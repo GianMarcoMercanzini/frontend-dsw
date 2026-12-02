@@ -1,4 +1,3 @@
-/* ==== CONTENEDOR ==== */
 .contenedor-equipos {
   max-width: 1200px;
   margin: 0 auto;
@@ -15,7 +14,6 @@
   font-size: 2.5rem;
 }
 
-/* ==== MENSAJE DE ERROR ==== */
 .error {
   background-color: #ffebee;
   color: #c62828;
@@ -25,7 +23,6 @@
   text-align: center;
 }
 
-/* ==== LISTA ==== */
 .lista-equipos {
   display: flex !important;
   flex-wrap: wrap;
@@ -36,7 +33,6 @@
   flex-direction: row;
 }
 
-/* ==== TARJETAS ==== */
 .tarjeta-equipo {
   background: white;
   border-radius: 12px;
@@ -56,7 +52,7 @@
   box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
 }
 
-/* ==== TARJETA AGREGAR ==== */
+
 .tarjeta-equipo-agregar {
   background: white;
   border-radius: 12px;
@@ -82,7 +78,6 @@
   background-color: #fff5f0;
 }
 
-/* ==== CONTENIDO ==== */
 .tarjeta-equipo h3 {
   color: #2c3e50;
   margin-bottom: 15px;
@@ -105,7 +100,7 @@
   justify-content: flex-start;
 }
 
-/* ==== LISTA DE MIEMBROS ==== */
+
 .miembros-lista {
   margin-top: 15px;
   padding: 15px;
@@ -134,7 +129,6 @@
   border-left: 3px solid #2E644B;
 }
 
-/* ==== BOTONES ==== */
 .btnVerMiembros {
   width: 100%;
   padding: 12px 20px;
@@ -197,7 +191,7 @@
   padding-top: 15px;
 }
 
-/* ==== BOTÓN AGREGAR ==== */
+
 .btnAgregarTarjeta {
   background: transparent;
   border: none;
@@ -229,8 +223,66 @@
 .texto-agregar {
   font-size: 1.2rem;
 }
+/* FILTROS DE EQUIPOS */
 
-/* ==== RESPONSIVE ==== */
+.filtros-equipos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 15px;
+}
+
+.campo-filtro-equipos {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo-filtro-equipos label {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.campo-filtro-equipos input,
+.campo-filtro-equipos select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.campo-filtro-equipos input:focus,
+.campo-filtro-equipos select:focus {
+  outline: none;
+  border-color: #CA4D25;
+}
+
+.btn-limpiar-equipos {
+  padding: 11px;
+  border: none;
+  border-radius: 7px;
+  background: #2E644B;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-limpiar-equipos:hover {
+  background: #25553f;
+}
+
+.resumen-filtros-equipos {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+}
+
 @media (max-width: 1024px) {
   .tarjeta-equipo,
   .tarjeta-equipo-agregar {
@@ -244,5 +296,18 @@
   .tarjeta-equipo-agregar {
     flex: 0 0 100%;
     max-width: 100%;
+  }
+}
+
+@media (min-width: 600px) {
+  .filtros-equipos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .filtros-equipos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
   }
 }
