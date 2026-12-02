@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/authProvider.jsx';
 import App from './App.jsx';
 import PublicHome from './pages/home/publicHome.jsx';
@@ -23,6 +23,7 @@ import UsuariosAdmin from './pages/usuariosAdmin/usuariosAdmin.jsx';
 import ActualizarPerfil from './components/usuarioIcono/actualizarPerfil.jsx';
 import ProtectedRoute from './components/protectedRoute.jsx';
 import RoleRoute from './components/roleRoute.jsx';
+import PublicOnlyRoute from './components/publicOnlyRoute.jsx';
 import './styles/main.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -32,42 +33,42 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Routes>
           {/* Layout principal */}
           <Route path="/" element={<App />}>
+            {/* Publicas */}
             <Route index element={<PublicHome />} />
-            <Route path="home" element={<UserHome />} />
-            <Route path="admin" element={<AdminHome />} />
             <Route path="torneos" element={<Torneos />} />
-            <Route path="torneos/crear" element={<CrearTorneo />} />
-            <Route path="torneos/actualizar/:id" element={<ActualizarTorneo />} />
-            <Route path="equipos" element={<Equipos />} />
-            <Route path="equipos/crear" element={<CrearEquipo />} />
-            <Route path="equipos/actualizar/:id" element={<ActualizarEquipo />} />
-            <Route path="juegos" element={<Juegos />} />
-            <Route path="juegos/crear" element={<CrearJuego />} />
-            <Route path="juegos/actualizar/:id" element={<ActualizarJuego />} />
-            <Route path="inscripciones" element={<InscripcionesAdmin />} />
-            <Route path="admin/usuarios" element={<UsuariosAdmin />} />
-            <Route
-              path="admin/usuarios/actualizar/:id"
-              element={
-                <RoleRoute roles={['admin']}>
-                  <ActualizarPerfil />
-                </RoleRoute>
-              }
-            />
             <Route path="FAQs" element={<Faqs />} />
-            <Route
-              path="perfil"
-              element={
-                <ProtectedRoute>
-                  <ActualizarPerfil />
-                </ProtectedRoute>
-              }
-            />
+
+            {/* Requieren sesion */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="home" element={<UserHome />} />
+              <Route path="perfil" element={<ActualizarPerfil />} />
+              <Route path="equipos" element={<Equipos />} />
+              <Route path="equipos/crear" element={<CrearEquipo />} />
+              <Route path="equipos/actualizar/:id" element={<ActualizarEquipo />} />
+            </Route>
+
+            {/* Solo administradores */}
+            <Route element={<RoleRoute roles={['admin']} />}>
+              <Route path="admin" element={<AdminHome />} />
+              <Route path="admin/usuarios" element={<UsuariosAdmin />} />
+              <Route path="admin/usuarios/actualizar/:id" element={<ActualizarPerfil />} />
+              <Route path="torneos/crear" element={<CrearTorneo />} />
+              <Route path="torneos/actualizar/:id" element={<ActualizarTorneo />} />
+              <Route path="juegos" element={<Juegos />} />
+              <Route path="juegos/crear" element={<CrearJuego />} />
+              <Route path="juegos/actualizar/:id" element={<ActualizarJuego />} />
+              <Route path="inscripciones" element={<InscripcionesAdmin />} />
+            </Route>
           </Route>
 
-          {/* Pantallas fuera del layout */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          {/* Pantallas fuera del layout:no tiene sesion */}
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+
+          {/* Cualquier otra URL vuelve al inicio */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
