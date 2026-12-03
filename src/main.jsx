@@ -45,6 +45,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="equipos" element={<Equipos />} />
               <Route path="equipos/crear" element={<CrearEquipo />} />
               <Route path="equipos/actualizar/:id" element={<ActualizarEquipo />} />
+              <Route path="juegos" element={<Juegos />} />
             </Route>
 
             {/* Solo administradores */}
@@ -54,7 +55,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <Route path="admin/usuarios/actualizar/:id" element={<ActualizarPerfil />} />
               <Route path="torneos/crear" element={<CrearTorneo />} />
               <Route path="torneos/actualizar/:id" element={<ActualizarTorneo />} />
-              <Route path="juegos" element={<Juegos />} />
               <Route path="juegos/crear" element={<CrearJuego />} />
               <Route path="juegos/actualizar/:id" element={<ActualizarJuego />} />
               <Route path="inscripciones" element={<InscripcionesAdmin />} />
