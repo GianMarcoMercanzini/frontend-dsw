@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { 
-  obtenerJuegos, 
-  eliminarJuego, 
+import {
+  obtenerJuegos,
+  eliminarJuego,
   obtenerTorneosActivosPorJuego,
-  obtenerTorneosFinalizadosPorJuego 
+  obtenerTorneosFinalizadosPorJuego
 } from "../../services/juegoService.js";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth.js";
@@ -18,10 +18,6 @@ function Juegos() {
   const { usuario } = useAuth();
 
   useEffect(() => {
-    if (usuario?.rol !== 'admin') {
-      navigate('/');
-      return;
-    }
 
     const fetchData = async () => {
       try {
@@ -32,7 +28,7 @@ function Juegos() {
       }
     };
     fetchData();
-  }, [usuario, navigate]);
+  }, []);
 
   const toggleTorneosDeJuego = async (juegoId) => {
     // Si ya está mostrando torneos, los oculta
@@ -52,7 +48,7 @@ function Juegos() {
         obtenerTorneosActivosPorJuego(juegoId),
         obtenerTorneosFinalizadosPorJuego(juegoId)
       ]);
-      
+
       setJuegosConTorneos(prev => ({
         ...prev,
         [juegoId]: {
@@ -97,15 +93,13 @@ function Juegos() {
     }
   };
 
-  if (usuario?.rol !== 'admin') {
-    return null;
-  }
+  const esAdmin = usuario?.rol === 'admin';
 
- return (
+  return (
     <div className="contenedor-juegos">
       <h1>Gestión de Juegos</h1>
       {error && <p className="error">{error}</p>}
-      
+
       <div className="lista-juegos">
         {juegos.length > 0 ? (
           juegos.map((j) => (
@@ -115,17 +109,17 @@ function Juegos() {
                 <p><strong>Descripción:</strong> {j.descripcion}</p>
                 <p><strong>Tipo:</strong> {j.tipoDeJuego?.nombre || 'No especificado'}</p>
                 <p><strong>Plataformas:</strong> {j.plataformas?.map(p => p.nombre).join(', ') || 'No especificado'}</p>
-                
+
                 {/* Botón para ver/ocultar torneos */}
-                <button 
+                <button
                   className="btnVerTorneos"
                   onClick={() => toggleTorneosDeJuego(j.id)}
                   disabled={loading[j.id]}
                 >
-                  {loading[j.id] 
-                    ? 'Cargando...' 
-                    : juegosConTorneos[j.id] 
-                      ? 'Ocultar Torneos' 
+                  {loading[j.id]
+                    ? 'Cargando...'
+                    : juegosConTorneos[j.id]
+                      ? 'Ocultar Torneos'
                       : 'Ver Torneos'
                   }
                 </button>
@@ -139,7 +133,7 @@ function Juegos() {
                         <ul>
                           {juegosConTorneos[j.id].activos.map(torneo => (
                             <li key={torneo.id}>
-                              <strong>{torneo.nombre}</strong> - {torneo.plataforma?.nombre} 
+                              <strong>{torneo.nombre}</strong> - {torneo.plataforma?.nombre}
                               (Hasta: {new Date(torneo.fechaFin).toLocaleDateString()})
                             </li>
                           ))}
@@ -148,7 +142,7 @@ function Juegos() {
                         <p>No hay torneos activos</p>
                       )}
                     </div>
-                    
+
                     <div className="torneos-finalizados">
                       <h4>Torneos Finalizados: {juegosConTorneos[j.id].finalizados.length}</h4>
                       {juegosConTorneos[j.id].finalizados.length > 0 ? (
@@ -170,29 +164,31 @@ function Juegos() {
                   </div>
                 )}
               </div>
-              
-              {/* Botones de acción para cada juego */}
-              <div className="botones-tarjeta">
-                <button 
-                  className="btnCrud"
-                  onClick={() => handleActualizarJuego(j.id)}
-                >
-                  Actualizar
-                </button>
-                <button 
-                  className="btnEliminar"
-                  onClick={() => handleEliminarJuego(j.id)}
-                >
-                  Eliminar
-                </button>
-              </div>
+
+              {/* Solo los administradores pueden modificar juegos */}
+              {esAdmin && (
+                <div className="botones-tarjeta">
+                  <button
+                    className="btnCrud"
+                    onClick={() => handleActualizarJuego(j.id)}
+                  >
+                    Actualizar
+                  </button>
+                  <button
+                    className="btnEliminar"
+                    onClick={() => handleEliminarJuego(j.id)}
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              )}
             </div>
           ))
         ) : (
           <p>No hay juegos disponibles.</p>
         )}
-        
-        {/* Tarjeta para Agregar Juego - SIEMPRE al final */}
+
+        {/* Tarjeta para Agregar juegos */}
         {usuario?.rol === 'admin' && (
           <div className="tarjeta-agregar" onClick={handleAgregarJuego}>
             <button className="btnAgregarTarjeta">

@@ -40,7 +40,12 @@ export default function Navbar() {
             </>
           )}
 
-          {usuario?.rol === 'user' && <li><Link to="/equipos">EQUIPOS</Link></li>}
+          {usuario?.rol === 'user' && (
+            <>
+              <li><Link to="/juegos">JUEGOS</Link></li>
+              <li><Link to="/equipos">EQUIPOS</Link></li>
+            </>
+          )}
 
           <li><Link to="/FAQs">FAQS</Link></li>
         </ul>
