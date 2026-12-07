@@ -32,62 +32,63 @@ export default function UsuariosAdmin() {
     }
   };
 
-  if (error) return <p className="error">{error}</p>;
-
   return (
     <div className="usuarios-container">
       <h2 className="titulo">Gestión de Usuarios</h2>
+      {error && <p className="error">{error}</p>}
       {errorEliminar && <p className="error">{errorEliminar}</p>}
 
-      <div className="usuarios-lista">
-        {usuarios.length === 0 ? (
-          <p>No hay usuarios registrados.</p>
-        ) : (
-          usuarios.map((usuario) => (
-            <div key={usuario.id} className="usuario-card">
-              <h3>{usuario.nombre} {usuario.apellido}</h3>
-              <p><strong>Email:</strong> {usuario.email}</p>
-              <p><strong>Nombre de usuario:</strong> {usuario.nombreUsuario}</p>
-              <p><strong>País:</strong> {usuario.pais}</p>
-              <p><strong>Rol:</strong> {usuario.rol}</p>
+      {!error && (
+        <div className="usuarios-lista">
+          {usuarios.length === 0 ? (
+            <p>No hay usuarios registrados.</p>
+          ) : (
+            usuarios.map((usuario) => (
+              <div key={usuario.id} className="usuario-card">
+                <h3>{usuario.nombre} {usuario.apellido}</h3>
+                <p><strong>Email:</strong> {usuario.email}</p>
+                <p><strong>Nombre de usuario:</strong> {usuario.nombreUsuario}</p>
+                <p><strong>País:</strong> {usuario.pais}</p>
+                <p><strong>Rol:</strong> {usuario.rol}</p>
 
-              {/* Equipos donde participa */}
-              {usuario.equiposMiembro?.length > 0 && (
-                <p>
-                  <strong>Miembro de:</strong>{" "}
-                  {usuario.equiposMiembro.join(", ")}
-                </p>
-              )}
+                {/* Equipos donde participa */}
+                {usuario.equiposMiembro?.length > 0 && (
+                  <p>
+                    <strong>Miembro de:</strong>{" "}
+                    {usuario.equiposMiembro.join(", ")}
+                  </p>
+                )}
 
-              {/* Equipos donde es capitán */}
-              {usuario.equiposCapitan?.length > 0 && (
-                <p>
-                  <strong>Capitán de:</strong>{" "}
-                  {usuario.equiposCapitan.join(", ")}
-                </p>
-              )}
+                {/* Equipos donde es capitán */}
+                {usuario.equiposCapitan?.length > 0 && (
+                  <p>
+                    <strong>Capitán de:</strong>{" "}
+                    {usuario.equiposCapitan.join(", ")}
+                  </p>
+                )}
 
-              {/* Torneos creados */}
-              {usuario.torneosCreados?.length > 0 && (
-                <p>
-                  <strong>Torneos creados:</strong>{" "}
-                  {usuario.torneosCreados.join(", ")}
-                </p>
-              )}
+                {/* Torneos creados */}
+                {usuario.torneosCreados?.length > 0 && (
+                  <p>
+                    <strong>Torneos creados:</strong>{" "}
+                    {usuario.torneosCreados.join(", ")}
+                  </p>
+                )}
 
-              <div className="usuario-acciones">
-                <Link className="btn-editar" to={`/admin/usuarios/actualizar/${usuario.id}`}>
-                  Editar
-                </Link>
+                <div className="usuario-acciones">
+                  <Link className="btn-editar" to={`/admin/usuarios/actualizar/${usuario.id}`}>
+                    Editar
+                  </Link>
 
-                <button className="btn-eliminar" onClick={() => handleEliminar(usuario.id)}>
-                  Eliminar usuario
-                </button>
+                  <button className="btn-eliminar" onClick={() => handleEliminar(usuario.id)}>
+                    Eliminar usuario
+                  </button>
+                </div>
               </div>
-            </div>
-          ))
-        )}
-      </div>
+            ))
+          )}
+        </div>
+      )}
     </div>
   );
 }
