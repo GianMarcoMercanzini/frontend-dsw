@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth.js';
 import { crearTorneo } from '../../services/torneoService.js';
-import './crearTorneo.css';
 import { obtenerJuegos } from '../../services/juegoService.js';
 import { obtenerPlataformas } from '../../services/plataformaService.js';
 import { obtenerTipoTorneos } from '../../services/tipoTorneoService.js';
+import './crearTorneo.css';
 
 function CrearTorneo() {
   const { usuario } = useAuth();

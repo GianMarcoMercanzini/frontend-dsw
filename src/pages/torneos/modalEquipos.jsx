@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { obtenerEquiposDelUsuario } from '../../services/inscripcionService.js';
 import { useAuth } from '../../context/useAuth.js';
-import './ModalEquipos.css';
+import './modalEquipos.css';
 
 function ModalEquipos({ torneo, onSeleccionarEquipo, onCancelar }) {
   const [equipos, setEquipos] = useState([]);

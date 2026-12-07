@@ -4,7 +4,7 @@ import { obtenerTiposDeJuego } from "../../services/tipoDeJuegoService.js";
 import { obtenerPlataformas } from "../../services/plataformaService.js";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth.js";
-import './CrearJuego.css';
+import './crearJuego.css';
 
 function CrearJuego() {
   const [juego, setJuego] = useState({

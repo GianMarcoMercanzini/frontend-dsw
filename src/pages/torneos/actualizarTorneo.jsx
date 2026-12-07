@@ -5,7 +5,7 @@ import { obtenerJuegos } from "../../services/juegoService.js";
 import { obtenerPlataformas } from "../../services/plataformaService.js";
 import { obtenerTipoTorneos } from "../../services/tipoTorneoService.js";
 import { useAuth } from "../../context/useAuth.js";
-import './ActualizarTorneo.css';
+import './actualizarTorneo.css';
 
 function ActualizarTorneo() {
     const [torneo, setTorneo] = useState({

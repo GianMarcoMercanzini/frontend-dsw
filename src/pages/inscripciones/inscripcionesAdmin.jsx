@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { obtenerTodasLasInscripciones } from "../../services/inscripcionService.js";
-import "./InscripcionesAdmin.css";
+import "./inscripcionesAdmin.css";
 
 export default function InscripcionesAdmin() {
   const [inscripciones, setInscripciones] = useState([]);
@@ -61,6 +61,11 @@ export default function InscripcionesAdmin() {
                     ))}
                   </ul>
                 </div>
+              )}
+
+              {/* Sin inscriptos */}
+              {!i.inscripcionesIndividuales?.length && !i.inscripcionesEquipos?.length && (
+              <p className="sin-inscriptos">Sin inscriptos todavía</p>
               )}
             </div>
           ))

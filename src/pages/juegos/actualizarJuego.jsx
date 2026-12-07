@@ -7,7 +7,7 @@ import { obtenerTiposDeJuego } from "../../services/tipoDeJuegoService.js";
 import { obtenerPlataformas } from "../../services/plataformaService.js";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/useAuth.js";
-import './ActualizarJuego.css';
+import './actualizarJuego.css';
 
 function ActualizarJuego() {
   const [juego, setJuego] = useState({

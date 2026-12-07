@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/useAuth.js';
 import { useNavigate } from 'react-router-dom';
 import { logoutReq } from '../../services/authService.js';
-import './IconoUsuario.css';
+import './iconoUsuario.css';
 
 export default function IconoUsuario() {
   const { setUsuario, usuario } = useAuth();

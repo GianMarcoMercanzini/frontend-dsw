@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { obtenerUsuariosAdmin, eliminarUsuario } from "../../services/authService.js";
-import "./UsuariosAdmin.css";
+import "./usuariosAdmin.css";
 
 export default function UsuariosAdmin() {
   const [usuarios, setUsuarios] = useState([]);
