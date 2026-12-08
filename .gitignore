@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+# Resultados de tests
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
