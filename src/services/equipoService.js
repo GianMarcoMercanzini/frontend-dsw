@@ -1,4 +1,5 @@
 import api from './api';
+import { Equipo } from '../models/equipo';
 
 const base = '/equipos';
 
@@ -6,7 +7,7 @@ const base = '/equipos';
 export const obtenerEquipos = async () => {
   try {
     const res = await api.get(`${base}/`);
-    return res.data.data;
+    return res.data.data.map((e) => Equipo.fromApi(e));
   } catch (err) {
     console.error('Error al obtener equipos:', err.message);
     throw err;
@@ -17,7 +18,7 @@ export const obtenerEquipos = async () => {
 export const obtenerUnEquipo = async (id) => {
   try {
     const res = await api.get(`${base}/${id}`);
-    return res.data.data;
+    return Equipo.fromApi(res.data.data);
   } catch (err) {
     console.error(`Error al obtener el equipo ${id}:`, err.message);
     throw err;
@@ -28,7 +29,7 @@ export const obtenerUnEquipo = async (id) => {
 export const crearEquipo = async (equipo) => {
   try {
     const res = await api.post(`${base}/`, equipo);
-    return res.data.data;
+    return Equipo.fromApi(res.data.data);
   } catch (err) {
     console.error('Error al crear equipo:', err.message);
     throw err;
@@ -39,7 +40,7 @@ export const crearEquipo = async (equipo) => {
 export const actualizarEquipo = async (id, equipo) => {
   try {
     const res = await api.put(`${base}/${id}`, equipo);
-    return res.data.data;
+    return Equipo.fromApi(res.data.data);
   } catch (err) {
     console.error(`Error al actualizar el equipo ${id}:`, err.message);
     throw err;
@@ -56,5 +57,3 @@ export const eliminarEquipo = async (id) => {
     throw err;
   }
 };
-
-
