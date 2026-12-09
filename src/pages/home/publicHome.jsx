@@ -1,6 +1,7 @@
 import React from 'react';
 import Boton from '../../components/boton/Boton';
 import { useNavigate } from 'react-router-dom';
+import logo from '../../assets/logo.png';
 import '../../styles/main.css';
 
 export default function PublicHome() {
@@ -10,7 +11,7 @@ export default function PublicHome() {
     <div className="contenedor-body">
       <img
         className="body-logo"
-        src="/src/assets/images/logoPaginaPNG.png"
+        src={logo}
         alt="logo pagina"
       />
       <h2>JUEGA, COMPITE, Y GANA</h2>
