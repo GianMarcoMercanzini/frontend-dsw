@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { registerReq } from '../../services/authService.js';
+import logo from '../../assets/images/logoPaginaPNG.png';
 import './registerForm.css';
 
 const Register = () => {
@@ -108,7 +109,7 @@ const Register = () => {
   return (
     <div className="login-container">
       <img
-        src="../src/assets/images/logoPaginaPNG.png"
+        src={logo}
         alt="ClutchUp logo"
         className="logo-izquierda"
         onClick={() => navigate('/')}
@@ -116,7 +117,7 @@ const Register = () => {
 
       <form className="form-login" onSubmit={handleRegister}>
         <img
-          src="../src/assets/images/logoPaginaPNG.png"
+          src={logo}
           alt="Logo ClutchUp"
           className="logo-form"
         />

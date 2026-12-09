@@ -1,7 +1,7 @@
 import React from 'react';
 import Boton from '../../components/boton/Boton';
 import { useNavigate } from 'react-router-dom';
-import logo from '../../assets/logo.png';
+import logo from '../../assets/images/logoPaginaPNG.png';
 import '../../styles/main.css';
 
 export default function PublicHome() {
