@@ -20,10 +20,4 @@ Frontend del proyecto "ClutchUp" gestión de torneos, para la cátedra Desarroll
 
 ## Pruebas automatizadas
 
-Resultados del test unitario del componente navBar:
-
-![Resultado test unitario](./docs/assets/testUnitarioComponente.png)
-
-Resultado del test E2E: 
-
-![Resultado test E2E](./docs/assets/testE2E.png)
+Los resultados de los test se encuentran en [docs/pruebas.md](docs/pruebas.md).
