@@ -18,6 +18,7 @@ function Torneos() {
   const [busquedaTorneo, setBusquedaTorneo] = useState('');
   const [estadoFiltro, setEstadoFiltro] = useState('');
   const [juegoFiltro, setJuegoFiltro] = useState('');
+  const [avisoInscripcion, setAvisoInscripcion] = useState(null);
 
   const navigate = useNavigate();
   const { usuario } = useAuth();
@@ -64,6 +65,12 @@ function Torneos() {
     };
     fetchData();
   }, [usuario, puedeInscribirse]);
+  
+  useEffect(() => {
+    if (avisoInscripcion) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [avisoInscripcion]);
 
   //Obtener estados disponibles de los torneos
   const estadosDisponibles = useMemo(() => {
@@ -126,7 +133,9 @@ function Torneos() {
         ...prev,
         [torneo.id]: true
       }));
-      alert('¡Inscripción individual exitosa!');
+      setAvisoInscripcion({
+        mensaje: `¡Inscripción individual exitosa en "${torneo.nombre}"!`,
+      });
     } catch (err) {
       setError(err.message || 'Error al inscribirse');
     } finally {
@@ -229,6 +238,21 @@ function Torneos() {
     <div className='contenedor-torneos'>
       <h1>Lista de Torneos</h1>
       {error && <div className="error">{error}</div>}
+
+      {avisoInscripcion && (
+        <div className="aviso-inscripcion">
+          <div>{avisoInscripcion.mensaje}</div>
+          <div className="aviso-inscripcion-acciones">
+            <button
+              type="button"
+              className="btn-aviso-verde"
+              onClick={() => setAvisoInscripcion(null)}
+            >
+              Aceptar
+            </button>
+          </div>
+        </div>
+      )}  
 
       {/* Filtros de torneos */}
       <div className="filtros-torneos">
