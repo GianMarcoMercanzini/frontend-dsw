@@ -41,31 +41,31 @@ function ActualizarTorneo() {
 
 
 useEffect(() => {
-  if (!usuario) {
+    if (!usuario) {
     navigate('/');
     return;
-  }
+    }
 
-  const fetchData = async () => {
+    const fetchData = async () => {
     try {
-      setLoading(true);
-      setError("");
+        setLoading(true);
+        setError("");
 
-      const torneoId = parseInt(id);
-      const [torneoData, juegosData, plataformasData, tipoTorneosData] = await Promise.all([
+    const torneoId = parseInt(id);
+    const [torneoData, juegosData, plataformasData, tipoTorneosData] = await Promise.all([
         obtenerUnTorneo(torneoId),
         obtenerJuegos(),
         obtenerPlataformas(),
         obtenerTipoTorneos()
-      ]);
+        ]);
 
-      const formatDateForInput = (dateString) => {
+        const formatDateForInput = (dateString) => {
         if (!dateString) return '';
         const date = new Date(dateString);
         return date.toISOString().split('T')[0];
-      };
+        };
 
-      setTorneo({
+        setTorneo({
         nombre: torneoData.nombre || '',
         descripcionReglas: torneoData.descripcionReglas || '',
         cantJugadoresEquipo: torneoData.cantJugadoresEquipo || '',
@@ -82,22 +82,28 @@ useEffect(() => {
         juego: torneoData.juego?.id || '',
         creador: torneoData.creador?.id || '',
         plataforma: torneoData.plataforma?.id || '',
-      });
+        });
 
-      setJuegos(juegosData || []);
-      setPlataformas(plataformasData || []);
-      setTipoTorneos(tipoTorneosData || []);
+        setJuegos(juegosData || []);
+        setPlataformas(plataformasData || []);
+        setTipoTorneos(tipoTorneosData || []);
 
     } catch (err) {
-      console.error('Error cargando datos:', err);
-      setError(`Error al cargar los datos: ${err.message}`);
+        console.error('Error cargando datos:', err);
+        setError(`Error al cargar los datos: ${err.message}`);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+    };
 
-  fetchData();
+    fetchData();
 }, [id, usuario, navigate]);
+
+useEffect(() => {
+    if (error || success) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    }, [error, success]);
 
 
     const handleChange = (e) => {
@@ -109,21 +115,30 @@ useEffect(() => {
     };
 
 const handleSubmit = async (e) => {
-  e.preventDefault();
-  setError("");
-  setSuccess("");
-  setSubmitting(true);
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setSubmitting(true);
 
-  try {
+    try {
     const torneoId = parseInt(id);
 
     // Preparar datos para enviar (solo IDs donde corresponde)
     const torneoParaEnviar = {
-      ...torneo,
-      tipoDeTorneo: torneo.tipoDeTorneo.id,
-      juego: parseInt(torneo.juego),
-      plataforma: parseInt(torneo.plataforma),
-      creador: parseInt(torneo.creador),
+        ...torneo,
+        cantJugadoresEquipo:
+        torneo.cantJugadoresEquipo === '' || torneo.cantJugadoresEquipo === null
+            ? null
+            : Number(torneo.cantJugadoresEquipo),
+        cantEquipos:
+        torneo.cantEquipos === '' || torneo.cantEquipos === null
+            ? null
+            : Number(torneo.cantEquipos),
+        cantJugadores: Number(torneo.cantJugadores),
+        tipoDeTorneo: torneo.tipoDeTorneo?.id ?? torneo.tipoDeTorneo,
+        juego: parseInt(torneo.juego, 10),
+        plataforma: parseInt(torneo.plataforma, 10),
+        creador: parseInt(torneo.creador, 10),
     };
 
     await actualizarTorneo(torneoId, torneoParaEnviar);
@@ -131,23 +146,23 @@ const handleSubmit = async (e) => {
     setSuccess("Torneo actualizado correctamente");
 
     setTimeout(() => {
-      navigate('/torneos');
+        navigate('/torneos');
     }, 2000);
 
-  } catch (err) {
+    } catch (err) {
     console.error('Error actualizando torneo:', err);
 
     let mensajeError = 'Error al actualizar el torneo';
     if (err.response?.data?.message) {
-      mensajeError = err.response.data.message;
+        mensajeError = err.response.data.message;
     } else if (err.message) {
-      mensajeError = err.message;
+        mensajeError = err.message;
     }
 
     setError(`${mensajeError}`);
-  } finally {
+    } finally {
     setSubmitting(false);
-  }
+    }
 };
 
 
@@ -363,9 +378,9 @@ return (
             </div>
 
             <div className="form-row">
-              <div className="form-group">
+                <div className="form-group">
                 <label htmlFor="tipoDeTorneo">Tipo de Torneo:</label>
-                  <select
+                    <select
                     id="tipoDeTorneo"
                     name="tipoDeTorneo"
                     value={torneo.tipoDeTorneo?.id || ''}
@@ -374,17 +389,17 @@ return (
                     setTorneo(prev => ({
                     ...prev,
                     tipoDeTorneo: selected || ''
-                  }));
+                    }));
                 }}
                 required
                 className="form-select"
                 >
-                  <option value="">Seleccionar tipo de torneo</option>
-                  {tipoTorneos.map(tipoTorneo => (
-                  <option key={tipoTorneo.id} value={tipoTorneo.id}>
-                  {tipoTorneo.nombre}
+                    <option value="">Seleccionar tipo de torneo</option>
+                    {tipoTorneos.map(tipoTorneo => (
+                    <option key={tipoTorneo.id} value={tipoTorneo.id}>
+                    {tipoTorneo.nombre}
                 </option>
-              ))}
+                ))}
                 </select>
             </div>
 
