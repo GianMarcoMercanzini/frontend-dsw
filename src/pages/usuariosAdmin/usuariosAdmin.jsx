@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { obtenerUsuariosAdmin, eliminarUsuario } from "../../services/authService.js";
+import { useAuth } from "../../context/useAuth.js";
 import "./usuariosAdmin.css";
 
 export default function UsuariosAdmin() {
+  const { usuario: usuarioActual } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [error, setError] = useState("");
   const [errorEliminar, setErrorEliminar] = useState("");
@@ -51,10 +53,19 @@ export default function UsuariosAdmin() {
     setErrorEliminar("");
     setMensajeExito("");
 
+    if (usuario.id === usuarioActual?.id) {
+      setErrorEliminar("No puedes eliminarte a ti mismo.");
+      subirArriba();
+      return;
+    }
+
     const equiposSinIntegrantes = usuario.equiposSinOtrosMiembros ?? [];
+    const tieneInscripciones = Boolean(usuario.tieneInscripciones || usuario.cantidadInscripciones > 0);
+
     setUsuarioPendiente({
       usuario,
       equiposSinIntegrantes,
+      tieneInscripciones,
     });
     subirArriba();
   };
@@ -63,25 +74,36 @@ export default function UsuariosAdmin() {
     setUsuarioPendiente(null);
   };
 
+  const obtenerMensajeConfirmacion = (pendiente) => {
+    if (pendiente.tieneInscripciones) {
+      return "este usuario tiene inscripciones registradas, ¿quieres eliminarlo igualmente? se eliminaran todas sus inscripciones a torneos.";
+    }
+    if (pendiente.equiposSinIntegrantes.length > 0) {
+      return `Si eliminas este usuario se eliminará el equipo ${pendiente.equiposSinIntegrantes.join(", ")} al no tener integrantes`;
+    }
+    return `¿Seguro que deseas eliminar al usuario ${pendiente.usuario.nombreUsuario}?`;
+  };
+
   return (
     <div className="usuarios-container">
       <h2 className="titulo">Gestión de Usuarios</h2>
 
       {usuarioPendiente && (
         <div className="advertencia-confirmacion">
-          <p>
-            {usuarioPendiente.equiposSinIntegrantes.length > 0
-              ? `Si eliminas este usuario se eliminará el equipo ${usuarioPendiente.equiposSinIntegrantes.join(", ")} al no tener integrantes`
-              : `¿Seguro que deseas eliminar al usuario ${usuarioPendiente.usuario.nombreUsuario}?`}
-          </p>
+          <p>{obtenerMensajeConfirmacion(usuarioPendiente)}</p>
           <div className="advertencia-acciones">
             <button
+              type="button"
               className="btn-confirmar"
               onClick={() => ejecutarEliminacion(usuarioPendiente.usuario.id)}
             >
-              Confirmar
+              Aceptar
             </button>
-            <button className="btn-cancelar" onClick={cancelarEliminacion}>
+            <button
+              type="button"
+              className="btn-cancelar"
+              onClick={cancelarEliminacion}
+            >
               Cancelar
             </button>
           </div>
@@ -97,46 +119,56 @@ export default function UsuariosAdmin() {
           {usuarios.length === 0 ? (
             <p>No hay usuarios registrados.</p>
           ) : (
-            usuarios.map((usuario) => (
-              <div key={usuario.id} className="usuario-card">
-                <h3>{usuario.nombre} {usuario.apellido}</h3>
-                <p><strong>Email:</strong> {usuario.email}</p>
-                <p><strong>Nombre de usuario:</strong> {usuario.nombreUsuario}</p>
-                <p><strong>País:</strong> {usuario.pais}</p>
-                <p><strong>Rol:</strong> {usuario.rol}</p>
+            usuarios.map((usuario) => {
+              const esElMismoUsuario = usuario.id === usuarioActual?.id;
 
-                {usuario.equiposMiembro?.length > 0 && (
-                  <p>
-                    <strong>Miembro de:</strong>{" "}
-                    {usuario.equiposMiembro.join(", ")}
-                  </p>
-                )}
+              return (
+                <div key={usuario.id} className="usuario-card">
+                  <h3>{usuario.nombre} {usuario.apellido}</h3>
+                  <p><strong>Email:</strong> {usuario.email}</p>
+                  <p><strong>Nombre de usuario:</strong> {usuario.nombreUsuario}</p>
+                  <p><strong>País:</strong> {usuario.pais}</p>
+                  <p><strong>Rol:</strong> {usuario.rol}</p>
 
-                {usuario.equiposCapitan?.length > 0 && (
-                  <p>
-                    <strong>Capitán de:</strong>{" "}
-                    {usuario.equiposCapitan.join(", ")}
-                  </p>
-                )}
+                  {usuario.equiposMiembro?.length > 0 && (
+                    <p>
+                      <strong>Miembro de:</strong>{" "}
+                      {usuario.equiposMiembro.join(", ")}
+                    </p>
+                  )}
 
-                {usuario.torneosCreados?.length > 0 && (
-                  <p>
-                    <strong>Torneos creados:</strong>{" "}
-                    {usuario.torneosCreados.join(", ")}
-                  </p>
-                )}
+                  {usuario.equiposCapitan?.length > 0 && (
+                    <p>
+                      <strong>Capitán de:</strong>{" "}
+                      {usuario.equiposCapitan.join(", ")}
+                    </p>
+                  )}
 
-                <div className="usuario-acciones">
-                  <Link className="btn-editar" to={`/admin/usuarios/actualizar/${usuario.id}`}>
-                    Editar
-                  </Link>
+                  {usuario.torneosCreados?.length > 0 && (
+                    <p>
+                      <strong>Torneos creados:</strong>{" "}
+                      {usuario.torneosCreados.join(", ")}
+                    </p>
+                  )}
 
-                  <button className="btn-eliminar" onClick={() => handleEliminar(usuario)}>
-                    Eliminar usuario
-                  </button>
+                  <div className="usuario-acciones">
+                    <Link className="btn-editar" to={`/admin/usuarios/actualizar/${usuario.id}`}>
+                      Editar
+                    </Link>
+
+                    {!esElMismoUsuario && (
+                      <button
+                        type="button"
+                        className="btn-eliminar"
+                        onClick={() => handleEliminar(usuario)}
+                      >
+                        Eliminar usuario
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}
