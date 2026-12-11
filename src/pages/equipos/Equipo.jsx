@@ -10,6 +10,8 @@ export default function Equipos() {
   const [equiposAbiertos, setEquiposAbiertos] = useState(() => new Set());
   const [busquedaEquipo, setBusquedaEquipo] = useState('');
   const [capitanFiltro, setCapitanFiltro] = useState('');
+  const [equipoAEliminar, setEquipoAEliminar] = useState(null);
+  const [avisoEquipo, setAvisoEquipo] = useState(null);
 
   const navigate = useNavigate();
   const { usuario } = useAuth();
@@ -26,25 +28,42 @@ export default function Equipos() {
     fetchData();
   }, []);
 
+  useEffect(() => {
+  if (equipoAEliminar || avisoEquipo || error) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}, [equipoAEliminar, avisoEquipo, error]);
+
   const handleCrearEquipo = () => navigate('/equipos/crear');
   const handleActualizarEquipo = (id) => navigate(`/equipos/actualizar/${id}`);
 
-  const handleEliminarEquipo = async (id) => {
-    if (window.confirm('¿Seguro que deseas eliminar este equipo?')) {
-      setError('');
-      try {
-        await eliminarEquipo(id);
-        setEquipos((prev) => prev.filter((e) => e.id !== id));
-        setEquiposAbiertos((prev) => {
-          const next = new Set(prev);
-          next.delete(id);
-          return next;
-        });
-      } catch (err) {
-        setError(err.message);
-      }
-    }
-  };
+const handleEliminarEquipo = (equipo) => {
+  setError('');
+  setAvisoEquipo(null);
+  setEquipoAEliminar(equipo);
+};
+
+const confirmarEliminarEquipo = async () => {
+  if (!equipoAEliminar) return;
+
+  const equipoId = equipoAEliminar.id;
+  const nombreEquipo = equipoAEliminar.nombre;
+
+  try {
+    await eliminarEquipo(equipoId);
+    setEquipos((prev) => prev.filter((e) => e.id !== equipoId));
+    setEquiposAbiertos((prev) => {
+      const next = new Set(prev);
+      next.delete(equipoId);
+      return next;
+    });
+    setEquipoAEliminar(null);
+    setAvisoEquipo(`Equipo "${nombreEquipo}" eliminado correctamente`);
+  } catch (err) {
+    setEquipoAEliminar(null);
+    setError(err.message);
+  }
+};
 
   const capitanesDisponibles = useMemo(() => {
     const capitanesMap = new Map();
@@ -88,6 +107,45 @@ export default function Equipos() {
     <div className="contenedor-equipos">
       <h1>Lista de Equipos</h1>
       {error && <p className="error">{error}</p>}
+
+      {avisoEquipo && (
+  <div className="aviso-equipo">
+    <div>{avisoEquipo}</div>
+    <div className="aviso-equipo-acciones">
+      <button
+        type="button"
+        className="btn-aviso-aceptar"
+        onClick={() => setAvisoEquipo(null)}
+      >
+        Aceptar
+      </button>
+    </div>
+  </div>
+)}
+
+{equipoAEliminar && (
+  <div className="aviso-equipo">
+    <div>
+      ¿Seguro que deseas eliminar el equipo &ldquo;{equipoAEliminar.nombre}&rdquo;?
+    </div>
+    <div className="aviso-equipo-acciones">
+      <button
+        type="button"
+        className="btn-aviso-aceptar"
+        onClick={confirmarEliminarEquipo}
+      >
+        Aceptar
+      </button>
+      <button
+        type="button"
+        className="btn-aviso-cancelar"
+        onClick={() => setEquipoAEliminar(null)}
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+)}
 
       <div className="filtros-equipos">
         <div className="campo-filtro-equipos">
@@ -177,7 +235,7 @@ export default function Equipos() {
             <button
               type="button"
               className="btnEliminar"
-              onClick={() => handleEliminarEquipo(e.id)}
+              onClick={() => handleEliminarEquipo(e)}
             >
               Eliminar
             </button>
