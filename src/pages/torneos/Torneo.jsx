@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import ModalEquipos from './modalEquipos.jsx';
 import './Torneo.css';
 
-
 function Torneos() {
   const [torneos, setTorneos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,14 +65,14 @@ function Torneos() {
     };
     fetchData();
   }, [usuario, puedeInscribirse]);
-  
+
   useEffect(() => {
-    if (avisoInscripcion || torneoAEliminar) {
+    if (avisoInscripcion || torneoAEliminar || error) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [avisoInscripcion, torneoAEliminar]);
+  }, [avisoInscripcion, torneoAEliminar, error]);
 
-  //Obtener estados disponibles de los torneos
+  // Obtener estados disponibles de los torneos
   const estadosDisponibles = useMemo(() => {
     return [...new Set(
       torneos.map(torneo => torneo.estado).filter(Boolean)
@@ -81,41 +80,38 @@ function Torneos() {
   }, [torneos]);
 
   const juegosDisponibles = useMemo(() => {
-    const juegosMap  = new Map();
+    const juegosMap = new Map();
 
     torneos.forEach(torneo => {
       if (torneo.juego?.id) {
-        juegosMap .set(
+        juegosMap.set(
           String(torneo.juego.id),
           torneo.juego.nombre
         );
       }
     });
 
-    return Array.from(juegosMap , ([id, nombre]) => ({
+    return Array.from(juegosMap, ([id, nombre]) => ({
       id,
       nombre
     })).sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [torneos]);
 
-  //Aplicar filtros
+  // Aplicar filtros
   const torneosFiltrados = useMemo(() => {
     const termino = busquedaTorneo.trim().toLowerCase();
 
     return torneos.filter(torneo => {
-      //Filtrar por nombre
       const coincideNombre =
         !termino || (torneo.nombre || '').toLowerCase().includes(termino);
 
-      //Filtrar por juego
       const coincideJuego =
         !juegoFiltro || String(torneo.juego?.id) === juegoFiltro;
 
-      //Filtrar por estado
       const coincideEstado =
         !estadoFiltro || torneo.estado === estadoFiltro;
 
-      return coincideNombre && coincideEstado && coincideJuego
+      return coincideNombre && coincideEstado && coincideJuego;
     });
   }, [torneos, busquedaTorneo, estadoFiltro, juegoFiltro]);
 
@@ -127,6 +123,7 @@ function Torneos() {
 
     setInscripcionLoading(torneo.id);
     setError("");
+    setAvisoInscripcion(null);
 
     try {
       await inscribirUsuarioIndividual(torneo.id, usuario.id);
@@ -157,18 +154,24 @@ function Torneos() {
   const handleSeleccionarEquipo = async (equipoId) => {
     if (!torneoSeleccionado) return;
 
-    setInscripcionLoading(torneoSeleccionado.id);
+    const nombreTorneo = torneoSeleccionado.nombre;
+    const torneoId = torneoSeleccionado.id;
+
+    setInscripcionLoading(torneoId);
     setError("");
+    setAvisoInscripcion(null);
+    setMostrarModalEquipos(false);
+    setTorneoSeleccionado(null);
 
     try {
-      await inscribirEquipo(torneoSeleccionado.id, equipoId);
+      await inscribirEquipo(torneoId, equipoId);
       setEstadosInscripcion(prev => ({
         ...prev,
-        [torneoSeleccionado.id]: true
+        [torneoId]: true
       }));
-      setMostrarModalEquipos(false);
-      setTorneoSeleccionado(null);
-      alert('¡Equipo inscrito exitosamente!');
+      setAvisoInscripcion({
+        mensaje: `¡Equipo inscrito exitosamente en "${nombreTorneo}"!`,
+      });
     } catch (err) {
       setError(err.message || 'Error al inscribir equipo');
     } finally {
@@ -208,30 +211,30 @@ function Torneos() {
     navigate('/torneos/crear');
   };
 
-const handleEliminarTorneo = (torneo) => {
-  setError("");
-  setAvisoInscripcion(null);
-  setTorneoAEliminar(torneo);
-};
+  const handleEliminarTorneo = (torneo) => {
+    setError("");
+    setAvisoInscripcion(null);
+    setTorneoAEliminar(torneo);
+  };
 
-const confirmarEliminarTorneo = async () => {
-  if (!torneoAEliminar) return;
+  const confirmarEliminarTorneo = async () => {
+    if (!torneoAEliminar) return;
 
-  const torneoId = torneoAEliminar.id;
-  const nombreTorneo = torneoAEliminar.nombre;
+    const torneoId = torneoAEliminar.id;
+    const nombreTorneo = torneoAEliminar.nombre;
 
-  try {
-    await eliminarTorneo(torneoId);
-    setTorneos((prev) => prev.filter((t) => t.id !== torneoId));
-    setTorneoAEliminar(null);
-    setAvisoInscripcion({
-      mensaje: `Torneo "${nombreTorneo}" eliminado exitosamente.`,
-    });
-  } catch (err) {
-    setTorneoAEliminar(null);
-    setError(err.message || 'Error al eliminar torneo');
-  }
-};
+    try {
+      await eliminarTorneo(torneoId);
+      setTorneos((prev) => prev.filter((t) => t.id !== torneoId));
+      setTorneoAEliminar(null);
+      setAvisoInscripcion({
+        mensaje: `Torneo "${nombreTorneo}" eliminado exitosamente.`,
+      });
+    } catch (err) {
+      setTorneoAEliminar(null);
+      setError(err.message || 'Error al eliminar torneo');
+    }
+  };
 
   const esDueñoDelTorneo = (torneo) => {
     return usuario && torneo.creador?.id === usuario.id;
@@ -252,7 +255,7 @@ const confirmarEliminarTorneo = async () => {
       {error && <div className="error">{error}</div>}
 
       {avisoInscripcion && (
-        <div className="aviso-inscripcion">
+        <div className="exito">
           <div>{avisoInscripcion.mensaje}</div>
           <div className="aviso-inscripcion-acciones">
             <button
@@ -266,33 +269,32 @@ const confirmarEliminarTorneo = async () => {
         </div>
       )}
 
-{torneoAEliminar && (
-  <div className="aviso-inscripcion">
-    <div>
-      ¿Estás seguro de que quieres eliminar el torneo &ldquo;{torneoAEliminar.nombre}&rdquo;?
-    </div>
-    <div className="aviso-inscripcion-acciones">
-      <button
-        type="button"
-        className="btn-aviso-verde"
-        onClick={confirmarEliminarTorneo}
-      >
-        Aceptar
-      </button>
-      <button
-        type="button"
-        className="btn-aviso-rojo"
-        onClick={() => setTorneoAEliminar(null)}
-      >
-        Cancelar
-      </button>
-    </div>
-  </div>
-)}
+      {torneoAEliminar && (
+        <div className="aviso-inscripcion">
+          <div>
+            ¿Estás seguro de que quieres eliminar el torneo &ldquo;{torneoAEliminar.nombre}&rdquo;?
+          </div>
+          <div className="aviso-inscripcion-acciones">
+            <button
+              type="button"
+              className="btn-aviso-verde"
+              onClick={confirmarEliminarTorneo}
+            >
+              Aceptar
+            </button>
+            <button
+              type="button"
+              className="btn-aviso-rojo"
+              onClick={() => setTorneoAEliminar(null)}
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filtros de torneos */}
       <div className="filtros-torneos">
-
         <div className="campo-filtro-torneos">
           <label htmlFor="buscarTorneo">Buscar torneo</label>
           <input
@@ -349,7 +351,6 @@ const confirmarEliminarTorneo = async () => {
         >
           Limpiar filtros
         </button>
-
       </div>
 
       <p className="resumen-filtros-torneos">
@@ -359,67 +360,67 @@ const confirmarEliminarTorneo = async () => {
       <div className='lista-torneos'>
         {torneosFiltrados.length > 0 ? (
           torneosFiltrados.map((t) => (
-          <div key={t.id} className="tarjeta-torneo">
-            <div className="contenido-tarjeta">
-              <h3>{t.nombre}</h3>
-              <p><strong>Descripción y Reglas:</strong> {t.descripcionReglas || 'No especificado'}</p>
-              <p><strong>Resultado:</strong> {t.resultado || 'Sin resultado aún'}</p>
-              <p><strong>Juego:</strong> {t.juego?.nombre || 'No especificado'}</p>
-              <p><strong>Tipo:</strong> {t.tipoDeTorneo?.nombre || 'No especificado'}</p>
-              <p><strong>Estado:</strong> {t.estado}</p>
-              <p><strong>Estado Inscripción:</strong> {t.estadoInscripcion || 'No disponible'}</p>
+            <div key={t.id} className="tarjeta-torneo">
+              <div className="contenido-tarjeta">
+                <h3>{t.nombre}</h3>
+                <p><strong>Descripción y Reglas:</strong> {t.descripcionReglas || 'No especificado'}</p>
+                <p><strong>Resultado:</strong> {t.resultado || 'Sin resultado aún'}</p>
+                <p><strong>Juego:</strong> {t.juego?.nombre || 'No especificado'}</p>
+                <p><strong>Tipo:</strong> {t.tipoDeTorneo?.nombre || 'No especificado'}</p>
+                <p><strong>Estado:</strong> {t.estado}</p>
+                <p><strong>Estado Inscripción:</strong> {t.estadoInscripcion || 'No disponible'}</p>
 
-              {t.tipoDeTorneo?.esIndividual ? (
-                <p><strong>Jugadores Individuales:</strong> {t.cantJugadores}</p>
-              ) : (
-                <>
-                  <p><strong>Jugadores por Equipo:</strong> {t.cantJugadoresEquipo}</p>
-                  <p><strong>Cantidad de Equipos:</strong> {t.cantEquipos}</p>
-                </>
-              )}
+                {t.tipoDeTorneo?.esIndividual ? (
+                  <p><strong>Jugadores Individuales:</strong> {t.cantJugadores}</p>
+                ) : (
+                  <>
+                    <p><strong>Jugadores por Equipo:</strong> {t.cantJugadoresEquipo}</p>
+                    <p><strong>Cantidad de Equipos:</strong> {t.cantEquipos}</p>
+                  </>
+                )}
 
-              <p><strong>Inicio Inscripciones:</strong> {new Date(t.fechaInicioIns).toLocaleDateString()}</p>
-              <p><strong>Fin Inscripciones:</strong> {new Date(t.fechaFinIns).toLocaleDateString()}</p>
-              <p><strong>Inicio Torneo:</strong> {new Date(t.fechaInicio).toLocaleDateString()}</p>
+                <p><strong>Inicio Inscripciones:</strong> {new Date(t.fechaInicioIns).toLocaleDateString()}</p>
+                <p><strong>Fin Inscripciones:</strong> {new Date(t.fechaFinIns).toLocaleDateString()}</p>
+                <p><strong>Inicio Torneo:</strong> {new Date(t.fechaInicio).toLocaleDateString()}</p>
 
-              {estadosInscripcion[t.id] && (
-                <div className="inscripcion-confirmada">
-                  Ya estás inscrito en este torneo
-                </div>
-              )}
-            </div>
+                {estadosInscripcion[t.id] && (
+                  <div className="inscripcion-confirmada">
+                    Ya estás inscrito en este torneo
+                  </div>
+                )}
+              </div>
 
-            <div className="botones-tarjeta">
-              {puedeInscribirse(t) && !estadosInscripcion[t.id] && (
-                <button
-                  className={`btnInscribir ${inscripcionLoading === t.id ? 'loading' : ''}`}
-                  onClick={() => handleInscripcion(t)}
-                  disabled={inscripcionLoading === t.id}
-                >
-                  {getTextoBotonInscripcion(t)}
-                </button>
-              )}
-
-              {esDueñoDelTorneo(t) && (
-                <>
+              <div className="botones-tarjeta">
+                {puedeInscribirse(t) && !estadosInscripcion[t.id] && (
                   <button
-                    className='btnActualizar'
-                    onClick={() => handleActualizarTorneo(t.id)}
+                    className={`btnInscribir ${inscripcionLoading === t.id ? 'loading' : ''}`}
+                    onClick={() => handleInscripcion(t)}
+                    disabled={inscripcionLoading === t.id}
                   >
-                    Actualizar
+                    {getTextoBotonInscripcion(t)}
                   </button>
-                  <button
-                    className='btnEliminar'
-                    onClick={() => handleEliminarTorneo(t)}
-                  >
-                    Eliminar
-                  </button>
-                </>
-              )}
+                )}
+
+                {esDueñoDelTorneo(t) && (
+                  <>
+                    <button
+                      className='btnActualizar'
+                      onClick={() => handleActualizarTorneo(t.id)}
+                    >
+                      Actualizar
+                    </button>
+                    <button
+                      className='btnEliminar'
+                      onClick={() => handleEliminarTorneo(t)}
+                    >
+                      Eliminar
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
           ))
-        ):(
+        ) : (
           <p className='sin-resultados-torneos'>
             No se encontraron tornoes con esos filtros
           </p>

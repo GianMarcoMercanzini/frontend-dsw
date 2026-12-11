@@ -33,11 +33,11 @@ function ModalEquipos({ torneo, onSeleccionarEquipo, onCancelar }) {
     cargarEquipos();
   }, [usuario]);
 
-  const handleConfirmar = () => {
-    if (equipoSeleccionado) {
-      onSeleccionarEquipo(equipoSeleccionado);
-    }
-  };
+const handleConfirmar = () => {
+  if (equipoSeleccionado) {
+    onSeleccionarEquipo(equipoSeleccionado);
+  }
+};
 
   if (loading) {
     return (
