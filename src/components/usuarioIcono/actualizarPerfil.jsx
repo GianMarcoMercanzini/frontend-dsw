@@ -375,15 +375,13 @@ export default function ActualizarPerfil() {
 						/>
 					</div>
 
-					<fieldset className="perfil-password">
-						<legend>Cambiar contraseña (opcional)</legend>
-						<p className="perfil-campo-ayuda">
-							{esPerfilPropio
-								? 'Para cambiarla necesitás tu contraseña actual. Dejá estos campos vacíos si no querés cambiarla.'
-								: 'Como administrador no necesitás la contraseña actual. Dejá estos campos vacíos para no cambiarla.'}
-						</p>
-						<div className="perfil-grid">
-							{esPerfilPropio && (
+					{esPerfilPropio && (
+						<fieldset className="perfil-password">
+							<legend>Cambiar contraseña (opcional)</legend>
+							<p className="perfil-campo-ayuda">
+								Para cambiarla necesitás tu contraseña actual. Dejá estos campos vacíos si no querés cambiarla.
+							</p>
+							<div className="perfil-grid">
 								<Campo
 									nombre="contraseniaActual"
 									etiqueta="Contraseña actual"
@@ -394,36 +392,36 @@ export default function ActualizarPerfil() {
 									autoComplete="current-password"
 									className="perfil-campo-ancho"
 								/>
-							)}
-							<Campo
-								nombre="contrasenia"
-								etiqueta="Nueva contraseña"
-								tipo={verContrasenias ? 'text' : 'password'}
-								value={form.contrasenia}
-								onChange={handleChange}
-								error={erroresCampo.contrasenia}
-								ayuda={`Mínimo ${minContra} caracteres.`}
-								autoComplete="new-password"
-							/>
-							<Campo
-								nombre="confirmar"
-								etiqueta="Confirmar contraseña"
-								tipo={verContrasenias ? 'text' : 'password'}
-								value={form.confirmar}
-								onChange={handleChange}
-								error={erroresCampo.confirmar}
-								autoComplete="new-password"
-							/>
-						</div>
-						<label className="perfil-check">
-							<input
-								type="checkbox"
-								checked={verContrasenias}
-								onChange={(e) => setVerContrasenias(e.target.checked)}
-							/>
-							Mostrar contraseñas
-						</label>
-					</fieldset>
+								<Campo
+									nombre="contrasenia"
+									etiqueta="Nueva contraseña"
+									tipo={verContrasenias ? 'text' : 'password'}
+									value={form.contrasenia}
+									onChange={handleChange}
+									error={erroresCampo.contrasenia}
+									ayuda={`Mínimo ${minContra} caracteres.`}
+									autoComplete="new-password"
+								/>
+								<Campo
+									nombre="confirmar"
+									etiqueta="Confirmar contraseña"
+									tipo={verContrasenias ? 'text' : 'password'}
+									value={form.confirmar}
+									onChange={handleChange}
+									error={erroresCampo.confirmar}
+									autoComplete="new-password"
+								/>
+							</div>
+							<label className="perfil-check">
+								<input
+									type="checkbox"
+									checked={verContrasenias}
+									onChange={(e) => setVerContrasenias(e.target.checked)}
+								/>
+								Mostrar contraseñas
+							</label>
+						</fieldset>
+					)}
 
 					<div ref={avisoRef}>
 						{errorGuardado && (
