@@ -277,3 +277,57 @@ input[type="number"]::-webkit-inner-spin-button {
   background-size: 12px;
   padding-right: 40px;
 }
+
+.aviso-cancelar-torneo {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  padding: 14px 16px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 900px;
+  text-align: center;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.aviso-cancelar-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.btn-aviso-aceptar {
+  padding: 8px 14px;
+  border: none;
+  background-color: #2E644B;
+  color: white;
+  border-radius: 6px;
+  font-size: 13.33px;
+  line-height: 1.2;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-aviso-aceptar:hover {
+  background-color: #25503d;
+}
+
+.btn-aviso-cancelar {
+  padding: 8px 14px;
+  border: none;
+  background-color: #d9534f;
+  color: white;
+  border-radius: 6px;
+  font-size: 13.33px;
+  line-height: 1.2;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-aviso-cancelar:hover {
+  background-color: #c9302c;
+}

@@ -37,6 +37,7 @@ function CrearTorneo() {
   const [juegos, setJuegos] = useState([]);
   const [plataformas, setPlataformas] = useState([]);
   const [tipoTorneos, setTipoTorneos] = useState([]);
+  const [confirmarCancelacion, setConfirmarCancelacion] = useState(false);
   
   const [tipoTorneoSeleccionado, setTipoTorneoSeleccionado] = useState(false);
 
@@ -79,6 +80,16 @@ function CrearTorneo() {
 
     fetchData();
   }, [usuario]);
+
+  useEffect(() => {
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}, []);
+
+useEffect(() => {
+  if (error || success || confirmarCancelacion) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}, [error, success, confirmarCancelacion]);
 
 
   // Efecto para redirigir si no está autenticado
@@ -199,11 +210,16 @@ function CrearTorneo() {
     }
   };
 
-  const handleCancelar = () => {
-    if (window.confirm('¿Estás seguro de que quieres cancelar? Los datos no guardados se perderán.')) {
-      navigate('/torneos');
-    }
-  };
+const handleCancelar = () => {
+  setError("");
+  setSuccess("");
+  setConfirmarCancelacion(true);
+};
+
+const confirmarSalir = () => {
+  setConfirmarCancelacion(false);
+  navigate('/torneos');
+};
 
   // Helper para determinar si mostrar campos de equipos
   const mostrarCamposEquipos = tipoTorneoSeleccionado && !tipoTorneoSeleccionado.esIndividual;
@@ -221,6 +237,28 @@ function CrearTorneo() {
 
       {error && <div className="error-message">{error}</div>}
       {success && <div className="success-message">{success}</div>}
+
+      {confirmarCancelacion && (
+  <div className="aviso-cancelar-torneo">
+    <div>¿Estás seguro de que quieres cancelar? Los datos no guardados se perderán.</div>
+    <div className="aviso-cancelar-acciones">
+      <button
+        type="button"
+        className="btn-aviso-aceptar"
+        onClick={confirmarSalir}
+      >
+        Aceptar
+      </button>
+      <button
+        type="button"
+        className="btn-aviso-cancelar"
+        onClick={() => setConfirmarCancelacion(false)}
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+)}
 
       <form className="form-torneo" onSubmit={handleEnviar}>
         {/* Campos básicos */}
