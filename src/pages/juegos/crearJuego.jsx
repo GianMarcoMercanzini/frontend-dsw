@@ -19,6 +19,7 @@ function CrearJuego() {
   const [loadingData, setLoadingData] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [confirmarCancelacion, setConfirmarCancelacion] = useState(false);
   
   const navigate = useNavigate();
   const { usuario } = useAuth();
@@ -54,6 +55,12 @@ function CrearJuego() {
 
     fetchData();
   }, [usuario, navigate]);
+
+  useEffect(() => {
+  if (error || success || confirmarCancelacion) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}, [error, success, confirmarCancelacion]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -123,9 +130,16 @@ function CrearJuego() {
     }
   };
 
-  const handleCancel = () => {
-    navigate('/juegos');
-  };
+const handleCancel = () => {
+  setError("");
+  setSuccess("");
+  setConfirmarCancelacion(true);
+};
+
+const confirmarSalir = () => {
+  setConfirmarCancelacion(false);
+  navigate('/juegos');
+};
 
   if (usuario?.rol !== 'admin') {
     return null;
@@ -145,6 +159,28 @@ function CrearJuego() {
       
       {error && <p className="error">{error}</p>}
       {success && <p className="success">{success}</p>}
+
+      {confirmarCancelacion && (
+  <div className="aviso-cancelar-juego">
+    <div>¿Estás seguro de que quieres cancelar? Los datos no guardados se perderán.</div>
+    <div className="aviso-cancelar-acciones">
+      <button
+        type="button"
+        className="btn-aviso-aceptar"
+        onClick={confirmarSalir}
+      >
+        Aceptar
+      </button>
+      <button
+        type="button"
+        className="btn-aviso-cancelar"
+        onClick={() => setConfirmarCancelacion(false)}
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+)}
 
       <form onSubmit={handleSubmit} className="form-crear-juego">
         <div className="form-group">

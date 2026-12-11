@@ -14,6 +14,9 @@ function Juegos() {
   const [juegosConTorneos, setJuegosConTorneos] = useState({}); // Objeto para almacenar torneos por juego
   const [loading, setLoading] = useState({}); // Loading por juego individual
   const [error, setError] = useState("");
+  const [juegoAEliminar, setJuegoAEliminar] = useState(null);
+  const [avisoJuego, setAvisoJuego] = useState(null);
+
   const navigate = useNavigate();
   const { usuario } = useAuth();
 
@@ -29,6 +32,12 @@ function Juegos() {
     };
     fetchData();
   }, []);
+
+  useEffect(() => {
+  if (juegoAEliminar || avisoJuego || error) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}, [juegoAEliminar, avisoJuego, error]);
 
   const toggleTorneosDeJuego = async (juegoId) => {
     // Si ya está mostrando torneos, los oculta
@@ -75,23 +84,33 @@ function Juegos() {
     navigate(`/juegos/actualizar/${juegoId}`);
   };
 
-  const handleEliminarJuego = async (juegoId) => {
-    if (window.confirm('¿Estás seguro de que quieres eliminar este juego?')) {
-      try {
-        await eliminarJuego(juegoId);
-        setJuegos(prev => prev.filter(j => j.id !== juegoId));
-        // Limpiar torneos del juego eliminado
-        setJuegosConTorneos(prev => {
-          const nuevoEstado = { ...prev };
-          delete nuevoEstado[juegoId];
-          return nuevoEstado;
-        });
-        alert('Juego eliminado correctamente');
-      } catch (err) {
-        setError(err.message);
-      }
-    }
-  };
+const handleEliminarJuego = (juego) => {
+  setError("");
+  setAvisoJuego(null);
+  setJuegoAEliminar(juego);
+};
+
+const confirmarEliminarJuego = async () => {
+  if (!juegoAEliminar) return;
+
+  const juegoId = juegoAEliminar.id;
+  const nombreJuego = juegoAEliminar.nombre;
+
+  try {
+    await eliminarJuego(juegoId);
+    setJuegos(prev => prev.filter(j => j.id !== juegoId));
+    setJuegosConTorneos(prev => {
+      const nuevoEstado = { ...prev };
+      delete nuevoEstado[juegoId];
+      return nuevoEstado;
+    });
+    setJuegoAEliminar(null);
+    setAvisoJuego(`Juego "${nombreJuego}" eliminado correctamente`);
+  } catch (err) {
+    setJuegoAEliminar(null);
+    setError(err.message);
+  }
+};
 
   const esAdmin = usuario?.rol === 'admin';
 
@@ -99,6 +118,45 @@ function Juegos() {
     <div className="contenedor-juegos">
       <h1>Gestión de Juegos</h1>
       {error && <p className="error">{error}</p>}
+
+      {avisoJuego && (
+  <div className="aviso-juego">
+    <div>{avisoJuego}</div>
+    <div className="aviso-juego-acciones">
+      <button
+        type="button"
+        className="btn-aviso-aceptar"
+        onClick={() => setAvisoJuego(null)}
+      >
+        Aceptar
+      </button>
+    </div>
+  </div>
+)}
+
+{juegoAEliminar && (
+  <div className="aviso-juego">
+    <div>
+      ¿Estás seguro de que quieres eliminar el juego &ldquo;{juegoAEliminar.nombre}&rdquo;?
+    </div>
+    <div className="aviso-juego-acciones">
+      <button
+        type="button"
+        className="btn-aviso-aceptar"
+        onClick={confirmarEliminarJuego}
+      >
+        Aceptar
+      </button>
+      <button
+        type="button"
+        className="btn-aviso-cancelar"
+        onClick={() => setJuegoAEliminar(null)}
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+)}
 
       <div className="lista-juegos">
         {juegos.length > 0 ? (
@@ -176,7 +234,7 @@ function Juegos() {
                   </button>
                   <button
                     className="btnEliminar"
-                    onClick={() => handleEliminarJuego(j.id)}
+                    onClick={() => handleEliminarJuego(j)}
                   >
                     Eliminar
                   </button>
