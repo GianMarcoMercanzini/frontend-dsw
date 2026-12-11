@@ -13,20 +13,6 @@
     color: #e0e0e0;
 }
 
-.perfil-volver {
-    display: inline-block;
-    margin-bottom: 14px;
-    color: #e0e0e0;
-    text-decoration: none;
-    font-size: 0.95rem;
-    transition: color 0.2s ease;
-}
-
-.perfil-volver:hover,
-.perfil-volver:focus-visible {
-    color: #ca4d25;
-}
-
 .perfil-titulo {
     color: #ca4d25;
     font-size: 2.6rem;
@@ -44,6 +30,63 @@
 .perfil-cargando {
     color: #bdbdbd;
     padding: 24px 0;
+}
+
+/* Cartel amarillo de confirmación al descartar cambios */
+.perfil-advertencia-confirmacion {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.perfil-advertencia-confirmacion p {
+    margin: 0;
+}
+
+.perfil-advertencia-acciones {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.perfil-btn-confirmar {
+    padding: 8px 14px;
+    border: none;
+    background-color: #2E644B;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 13.33px;
+    line-height: 1.2;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.perfil-btn-confirmar:hover {
+    background-color: #25503d;
+}
+
+.perfil-btn-cancelar {
+    padding: 8px 14px;
+    border: none;
+    background-color: #d9534f;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 13.33px;
+    line-height: 1.2;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.perfil-btn-cancelar:hover {
+    background-color: #c9302c;
 }
 
 /* Tarjeta del formulario */

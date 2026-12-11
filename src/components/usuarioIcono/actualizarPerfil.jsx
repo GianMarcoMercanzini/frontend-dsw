@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth.js';
 import { obtenerUsuario, actualizarUsuario } from '../../services/authService.js';
 import { PAISES } from '../../constants/paises.js';
 import './actualizarPerfil.css';
-
 
 const campos = ['nombre', 'apellido', 'email', 'nombreUsuario', 'pais'];
 const emailFormato = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -169,7 +168,20 @@ export default function ActualizarPerfil() {
 	const [errorGuardado, setErrorGuardado] = useState(null);
 	const [exito, setExito] = useState('');
 	const [verContrasenias, setVerContrasenias] = useState(false);
+	const [confirmarDescarte, setConfirmarDescarte] = useState(false);
 	const avisoRef = useRef(null);
+
+	const destinoSalida = modoAdmin ? '/admin/usuarios' : '/admin';
+	const mensajeDescartar = modoAdmin
+		? '¿deseas descartar los cambios realizados y volver a la pantalla de usuarios?'
+		: '¿deseas descartar los cambios realizados y volver?';
+
+	useEffect(() => {
+		if (!usuario) return;
+		if (modoAdmin && !esPerfilPropio && usuario.rol !== 'admin') {
+			navigate('/perfil', { replace: true });
+		}
+	}, [usuario, modoAdmin, esPerfilPropio, navigate]);
 
 	// Los datos se piden siempre al backend: el usuario del contexto, si viene del login,
 	// no trae apellido ni país
@@ -209,12 +221,12 @@ export default function ActualizarPerfil() {
 		};
 	}, [idObjetivo, idValido]);
 
-	// Lleva la vista al mensaje, que queda justo encima de los botones
 	useEffect(() => {
-		if (exito || errorGuardado) {
+		if (confirmarDescarte || exito || errorGuardado) {
+			window.scrollTo({ top: 0, behavior: 'smooth' });
 			avisoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 		}
-	}, [exito, errorGuardado]);
+	}, [confirmarDescarte, exito, errorGuardado]);
 
 	const cambios = useMemo(() => (original ? calcularCambios(form, original) : {}), [form, original]);
 	const hayCambios = Object.keys(cambios).length > 0;
@@ -238,10 +250,18 @@ export default function ActualizarPerfil() {
 	};
 
 	const handleDescartar = () => {
-		setForm({ ...FORM_VACIO, ...original });
-		setErroresCampo({});
 		setErrorGuardado(null);
 		setExito('');
+		setConfirmarDescarte(true);
+	};
+
+	const confirmarDescartarCambios = () => {
+		setConfirmarDescarte(false);
+		if (original) {
+			setForm({ ...FORM_VACIO, ...original });
+		}
+		setErroresCampo({});
+		navigate(destinoSalida);
 	};
 
 	const handleIniciarSesion = () => {
@@ -257,6 +277,7 @@ export default function ActualizarPerfil() {
 
 		setExito('');
 		setErrorGuardado(null);
+		setConfirmarDescarte(false);
 
 		const errores = validar(form, esPerfilPropio);
 		setErroresCampo(errores);
@@ -290,6 +311,10 @@ export default function ActualizarPerfil() {
 					? 'Cambios guardados. La contraseña también fue actualizada.'
 					: 'Cambios guardados correctamente.'
 			);
+
+			setTimeout(() => {
+				navigate(destinoSalida);
+			}, 1500);
 		} catch (err) {
 			const aviso = armarError(err);
 			setErrorGuardado(aviso);
@@ -308,18 +333,40 @@ export default function ActualizarPerfil() {
 
 	return (
 		<section className="perfil-pagina">
-			{modoAdmin && (
-				<Link to="/admin/usuarios" className="perfil-volver">
-					← Volver a usuarios
-				</Link>
-			)}
-
 			<h1 className="perfil-titulo">{titulo}</h1>
 			<p className="perfil-subtitulo">
 				{original && modoAdmin && !esPerfilPropio
 					? `Estás editando a ${original.nombre} ${original.apellido} (@${original.nombreUsuario}).`
 					: 'Modificá tus datos y guardá los cambios.'}
 			</p>
+
+			<div ref={avisoRef}>
+				{confirmarDescarte && (
+					<div className="perfil-advertencia-confirmacion">
+						<p>{mensajeDescartar}</p>
+						<div className="perfil-advertencia-acciones">
+							<button
+								type="button"
+								className="perfil-btn-confirmar"
+								onClick={confirmarDescartarCambios}
+							>
+								Aceptar
+							</button>
+							<button
+								type="button"
+								className="perfil-btn-cancelar"
+								onClick={() => setConfirmarDescarte(false)}
+							>
+								Cancelar
+							</button>
+						</div>
+					</div>
+				)}
+				{errorGuardado && (
+					<Aviso tipo="error" aviso={errorGuardado} onIniciarSesion={handleIniciarSesion} />
+				)}
+				{exito && <Aviso tipo="exito" aviso={{ mensaje: exito }} />}
+			</div>
 
 			{cargando && <p className="perfil-cargando">Cargando datos...</p>}
 
@@ -423,13 +470,6 @@ export default function ActualizarPerfil() {
 						</fieldset>
 					)}
 
-					<div ref={avisoRef}>
-						{errorGuardado && (
-							<Aviso tipo="error" aviso={errorGuardado} onIniciarSesion={handleIniciarSesion} />
-						)}
-						{exito && <Aviso tipo="exito" aviso={{ mensaje: exito }} />}
-					</div>
-
 					<div className="perfil-acciones">
 						<button
 							type="submit"
@@ -442,7 +482,7 @@ export default function ActualizarPerfil() {
 							type="button"
 							className="perfil-btn perfil-btn-secundario"
 							onClick={handleDescartar}
-							disabled={guardando || !hayCambios}
+							disabled={guardando}
 						>
 							Descartar cambios
 						</button>
