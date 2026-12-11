@@ -19,6 +19,7 @@ function Torneos() {
   const [estadoFiltro, setEstadoFiltro] = useState('');
   const [juegoFiltro, setJuegoFiltro] = useState('');
   const [avisoInscripcion, setAvisoInscripcion] = useState(null);
+  const [torneoAEliminar, setTorneoAEliminar] = useState(null);
 
   const navigate = useNavigate();
   const { usuario } = useAuth();
@@ -67,10 +68,10 @@ function Torneos() {
   }, [usuario, puedeInscribirse]);
   
   useEffect(() => {
-    if (avisoInscripcion) {
+    if (avisoInscripcion || torneoAEliminar) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [avisoInscripcion]);
+  }, [avisoInscripcion, torneoAEliminar]);
 
   //Obtener estados disponibles de los torneos
   const estadosDisponibles = useMemo(() => {
@@ -207,19 +208,30 @@ function Torneos() {
     navigate('/torneos/crear');
   };
 
-  const handleEliminarTorneo = async (torneoId) => {
-    if (!window.confirm('¿Estás seguro de que quieres eliminar este torneo?')) {
-      return;
-    }
+const handleEliminarTorneo = (torneo) => {
+  setError("");
+  setAvisoInscripcion(null);
+  setTorneoAEliminar(torneo);
+};
 
-    try {
-      await eliminarTorneo(torneoId);
-      setTorneos(prev => prev.filter(t => t.id !== torneoId));
-      alert('Torneo eliminado exitosamente');
-    } catch (err) {
-      setError(err.message || 'Error al eliminar torneo');
-    }
-  };
+const confirmarEliminarTorneo = async () => {
+  if (!torneoAEliminar) return;
+
+  const torneoId = torneoAEliminar.id;
+  const nombreTorneo = torneoAEliminar.nombre;
+
+  try {
+    await eliminarTorneo(torneoId);
+    setTorneos((prev) => prev.filter((t) => t.id !== torneoId));
+    setTorneoAEliminar(null);
+    setAvisoInscripcion({
+      mensaje: `Torneo "${nombreTorneo}" eliminado exitosamente.`,
+    });
+  } catch (err) {
+    setTorneoAEliminar(null);
+    setError(err.message || 'Error al eliminar torneo');
+  }
+};
 
   const esDueñoDelTorneo = (torneo) => {
     return usuario && torneo.creador?.id === usuario.id;
@@ -252,7 +264,31 @@ function Torneos() {
             </button>
           </div>
         </div>
-      )}  
+      )}
+
+{torneoAEliminar && (
+  <div className="aviso-inscripcion">
+    <div>
+      ¿Estás seguro de que quieres eliminar el torneo &ldquo;{torneoAEliminar.nombre}&rdquo;?
+    </div>
+    <div className="aviso-inscripcion-acciones">
+      <button
+        type="button"
+        className="btn-aviso-verde"
+        onClick={confirmarEliminarTorneo}
+      >
+        Aceptar
+      </button>
+      <button
+        type="button"
+        className="btn-aviso-rojo"
+        onClick={() => setTorneoAEliminar(null)}
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+)}
 
       {/* Filtros de torneos */}
       <div className="filtros-torneos">
@@ -374,7 +410,7 @@ function Torneos() {
                   </button>
                   <button
                     className='btnEliminar'
-                    onClick={() => handleEliminarTorneo(t.id)}
+                    onClick={() => handleEliminarTorneo(t)}
                   >
                     Eliminar
                   </button>
